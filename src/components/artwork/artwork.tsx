@@ -1,125 +1,127 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { drawArtwork, flow, paletteOf, rowsAt, sway } from "@/domain/artwork";
+import { flow, HILLS, NOTHING, paletteOf, raisedAt, sway } from "@/domain/artwork";
 import { useMotion } from "@/lib/client/motion";
 import { cn } from "@/lib/cn";
+import { canAnimate, isSlow, paint } from "./painter";
 
-const SHARPEN = 1100;
-const REACH = 0.13;
+/** Big pictures are drawn a little under full density: nobody can tell, and fans stay quiet. */
+const MOST_PIXELS = 2_600_000;
+const REACH = 0.09;
+const STAGGER = 110;
+
+interface Spring { at: number; speed: number }
+/** Stiffness and damping. Hills overshoot and settle; the sun takes its time. */
+const spring = (s: Spring, goal: number, dt: number, k: number, c: number) => {
+  s.speed += ((goal - s.at) * k - s.speed * c) * dt;
+  s.at += s.speed * dt;
+};
 
 /**
- * A project's picture. Change `focus` and it sharpens in place, with a wave crossing the
- * ground. Decorative on purpose: wherever it appears, the progress is also in words.
+ * A project's place. Raise `focus` and new hills spring out of the ground; at 1 the sun
+ * comes up. Decorative on purpose: wherever it appears, the progress is also in words.
  */
-export function Artwork({ seed, focus, from, delay = 0, cell = 2, motion, reactive, scrub, className }: {
+export function Artwork({ seed, focus, from, enter, delay = 0, motion, reactive, scrub, phoneHeight, className }: {
   seed: number;
   /** 0 to 1. Use activeFocus() for anything that hasn't shipped. */
   focus: number;
-  /** Start here and sharpen to `focus` when first seen. */
+  /** Start here and move to `focus` when first seen. */
   from?: number;
+  /** Start as bare ground and spring up when first seen. */
+  enter?: boolean;
   /** Milliseconds to wait before that, for pictures that arrive in a row. */
   delay?: number;
-  /** Size of the finest pixel, in CSS pixels. */
-  cell?: number;
   /** sway: drifts out and back. flow: passes by. hover: sways while its `.group` is pointed at. */
   motion?: "sway" | "flow" | "hover";
   /** The ground rises to meet the pointer. */
   reactive?: boolean;
-  /** Sharpen with the scroll: coarse when its top edge appears, `focus` once it's all in view. */
+  /** Rise with the scroll: bare when its top edge appears, `focus` once it's all in view. */
   scrub?: boolean;
+  /** On narrow screens, size the scene as if the picture were this tall and let the ground run on below. */
+  phoneHeight?: number;
   className?: string;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const shown = useRef(from ?? focus);
+  const springs = useRef<Spring[]>(null);
   const clock = useRef(0);
   const moving = useMotion();
   const [top, , low] = paletteOf(seed).sky;
 
   useEffect(() => {
     const canvas = ref.current;
-    const context = canvas?.getContext("2d");
-    if (!canvas || !context) return;
+    if (!canvas) return;
+    const goal = raisedAt(focus);
+    const density = () => Math.min(devicePixelRatio, 2, Math.sqrt((isSlow() ? 160_000 : MOST_PIXELS) / Math.max(canvas.clientWidth * canvas.clientHeight, 1)));
 
-    const swell = { x: 0.5, amount: 0 };
-    const pointer = { x: 0.5, near: false };
-    const drift = motion === "flow" ? flow : sway;
-    let sharpness = shown.current;
+    const depth = () => (phoneHeight && canvas.clientWidth < 640 ? Math.max(1, canvas.clientHeight / phoneHeight) : 1);
 
-    const draw = (at: number, wave?: { x: number; amount: number }) => {
-      shown.current = at;
-      const { clientWidth: width, clientHeight: height } = canvas;
-      if (!width || !height) return;
-      const rows = rowsAt(at, Math.round(height / cell));
-      const cols = Math.max(2, Math.round((rows * width) / height));
-      // Resizing a canvas clears it and reallocates, so only do it when the grid changes.
-      if (canvas.width !== cols) canvas.width = cols;
-      if (canvas.height !== rows) canvas.height = rows;
-      const still = clock.current === 0 && !wave;
-      const pixels = drawArtwork(seed, cols, rows, at, still ? undefined : { shift: drift(clock.current), swell: wave ?? swell });
-      context.putImageData(new ImageData(pixels, cols, rows), 0, 0);
-    };
-
-    if (!moving) {
+    if (!moving || !canAnimate()) {
       clock.current = 0;
-      draw(focus);
-      const observer = new ResizeObserver(() => draw(focus));
+      springs.current = goal.map((at) => ({ at, speed: 0 }));
+      const still = () => paint(canvas, seed, { raised: goal, depth: depth() }, density());
+      const observer = new ResizeObserver(still);
       observer.observe(canvas);
       return () => observer.disconnect();
     }
 
+    const first = !springs.current;
+    const hills = (springs.current ??= (enter || scrub ? NOTHING : raisedAt(from ?? focus)).map((at) => ({ at, speed: 0 })));
+    // Something new is coming up: the ground already there feels it.
+    if (!first && !scrub) hills.forEach((h, i) => { if (i < HILLS && h.at > 0.9 && hills.some((o, j) => goal[j]! > o.at + 0.05)) h.speed += 0.28 + i * 0.09; });
+
+    const pointer = { x: 0.5, near: false };
+    const swell = { x: 0.5, height: { at: 0, speed: 0 } };
+    const drift = motion === "flow" ? flow : sway;
     let frame = 0;
     let visible = false;
     let hovered = false;
-    let drawn = 0;
-    let cost = 0;
+    let last = 0;
     let began = 0;
-    let resized = true;
-    const start = shown.current;
-    let sharpening = !scrub && start !== focus;
+
+    const draw = () => paint(canvas, seed, { raised: hills.map((h) => h.at), shift: drift(clock.current), swell: { x: swell.x, amount: swell.height.at }, depth: depth() }, density());
     const drifting = () => motion === "sway" || motion === "flow" || (motion === "hover" && hovered);
 
     const tick = (now: number) => {
       frame = 0;
-      if (!visible || document.hidden) return;
-      if (sharpening && !began) began = now + delay;
-      // Drawing gets at most about an eighth of the main thread, however large the picture or slow the machine.
-      const gap = sharpening ? Math.max(16, cost * 2.5) : Math.max(50, cost * 8);
-      if (now - drawn < gap && !resized) return wake();
-      const passed = Math.min((now - drawn) / 1000, 0.25);
-      drawn = now;
-      resized = false;
+      if (!visible || document.hidden) { last = 0; return; }
+      began ||= now + delay;
+      const lively = pointer.near || Math.abs(swell.height.at) > 0.001 || hills.some((h, i) => Math.abs(h.speed) > 0.002 || Math.abs(h.at - goal[i]!) > 0.002);
+      // Drifting alone looks the same at half the frames, for half the battery.
+      if (last && now - last < (isSlow() ? 90 : lively ? 0 : 30)) return wake();
+      const passed = last ? Math.min((now - last) / 1000, 0.1) : 0;
+      last = now;
       if (drifting()) clock.current += passed;
 
-      let wave: { x: number; amount: number } | undefined;
-      if (sharpening) {
-        const t = Math.min(Math.max((now - began) / SHARPEN, 0), 1);
-        sharpness = start + (focus - start) * (1 - (1 - t) ** 3);
-        wave = { x: t * 1.3 - 0.15, amount: Math.sin(t * Math.PI) * REACH };
-        if (t === 1) sharpening = false;
-      } else if (scrub) {
+      let shown = 1;
+      if (scrub) {
         const box = canvas.getBoundingClientRect();
-        sharpness = focus * Math.min(Math.max((innerHeight - box.top) / box.height, 0), 1);
-      } else sharpness = focus;
-
-      const ease = 1 - Math.exp(-passed * 5);
-      swell.x += (pointer.x - swell.x) * ease;
-      swell.amount += ((pointer.near ? REACH : 0) - swell.amount) * ease;
-      if (!pointer.near && swell.amount < 0.001) swell.amount = 0;
-
-      const before = performance.now();
-      draw(sharpness, wave);
-      cost = cost * 0.7 + (performance.now() - before) * 0.3;
-      if (sharpening || drifting() || swell.amount > 0 || pointer.near) wake();
+        shown = Math.min(Math.max((innerHeight - box.top) / box.height, 0), 1);
+      }
+      const steps = Math.max(1, Math.ceil(passed * 120));
+      for (let n = 0; n < steps; n++) {
+        const dt = passed / steps;
+        hills.forEach((h, i) => {
+          const sun = i === HILLS;
+          const waiting = first && now < began + (sun ? 500 : i * STAGGER);
+          const aim = scrub ? (shown > (sun ? 0.93 : 0.08 + i * 0.13) ? goal[i]! : 0) : waiting ? h.at : goal[i]!;
+          if (sun) spring(h, aim, dt, 16, 6.4);
+          else spring(h, aim, dt, 95, 11.5);
+        });
+        spring(swell.height, pointer.near ? REACH : 0, dt, 60, 8);
+        swell.x += (pointer.x - swell.x) * (1 - Math.exp(-dt * 7));
+      }
+      draw();
+      if (lively || drifting() || now < began + 700) wake();
+      else last = 0;
     };
     const wake = () => { if (!frame && visible) frame = requestAnimationFrame(tick); };
 
-    draw(start);
     const cleanup = new AbortController();
     const on = { signal: cleanup.signal, passive: true };
     const sight = new IntersectionObserver(([entry]) => { visible = entry?.isIntersecting ?? false; wake(); });
     sight.observe(canvas);
-    const size = new ResizeObserver(() => { resized = true; draw(shown.current); });
+    const size = new ResizeObserver(draw);
     size.observe(canvas);
     document.addEventListener("visibilitychange", wake, on);
     if (scrub) window.addEventListener("scroll", wake, on);
@@ -138,11 +140,11 @@ export function Artwork({ seed, focus, from, delay = 0, cell = 2, motion, reacti
     for (const type of ["pointerenter", "focusin"]) group?.addEventListener(type, () => { hovered = true; wake(); }, on);
     for (const type of ["pointerleave", "focusout"]) group?.addEventListener(type, () => { hovered = false; }, on);
     return () => { cancelAnimationFrame(frame); cleanup.abort(); sight.disconnect(); size.disconnect(); };
-  }, [seed, focus, delay, cell, motion, reactive, scrub, moving]);
+  }, [seed, focus, from, enter, delay, motion, reactive, scrub, phoneHeight, moving]);
 
   return (
     <span aria-hidden className={cn("artwork relative block overflow-hidden", className)} style={{ background: `linear-gradient(${top}, ${low})` }}>
-      <canvas ref={ref} className="absolute inset-0 size-full [image-rendering:pixelated]" />
+      <canvas ref={ref} className="absolute inset-0 size-full" />
     </span>
   );
 }

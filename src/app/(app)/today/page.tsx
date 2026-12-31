@@ -137,7 +137,7 @@ async function NothingActive({ name }: { name: string }) {
   return (
     <div className="grid min-h-[60vh] content-center justify-items-start gap-6 rounded-panel border border-dashed border-line-strong p-6 sm:p-12">
       <h1 className="display text-3xl">{name ? `${name}, you` : "You"} have room for one.</h1>
-      <p className="max-w-lg text-lg text-muted">Nothing is active right now. Choose a project you’d be glad to have finished, and say what finished means. Its picture starts here.</p>
+      <p className="max-w-lg text-lg text-muted">Nothing is active right now. Choose a project you’d be glad to have finished, and say what finished means. Its first two hills go up today.</p>
       <div className="flex flex-wrap gap-3">
         <ButtonLink href="/commit" size="lg">Make a commitment</ButtonLink>
         <ButtonLink href="/ideas" variant="secondary" size="lg">{ideas > 0 ? `Look through ${plural(ideas, "idea")}` : "Open your ideas"}</ButtonLink>

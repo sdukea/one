@@ -4,8 +4,8 @@
  * ONE design tokens.
  *
  * The rule behind the palette: the interface is white, grey and ink, and every bit of
- * colour comes from the project's own picture. An unfinished project is pale and coarse;
- * full colour is what shipping looks like. Don't add colour for decoration.
+ * colour comes from the project's own place. Hills rise as milestones finish, and the sun
+ * is what shipping looks like. The front page borrows the same palettes for solid blocks.
  */
 :root,
 [data-theme="light"] {
@@ -50,6 +50,9 @@
 [data-project] { --accent: var(--project); }
 [data-theme="dark"] [data-project] { --accent: color-mix(in oklab, var(--project), white 42%); }
 [data-theme="dark"] .artwork { filter: brightness(0.84); }
+/* Front page scenes are daylight in either theme, so undo both rules inside them. */
+[data-theme="light"] [data-project], [data-theme="light"][data-project] { --accent: var(--project); }
+[data-theme="light"] .artwork { filter: none; }
 
 @theme inline {
   --color-*: initial;
@@ -225,6 +228,9 @@
   [data-seen="false"] .slide-in { transform: translateY(1.5rem) scale(0.96); }
   [data-seen="true"] .slide-in { animation: slide-in 520ms 950ms var(--ease-settle) both; }
 
+  /* The sample project comes up with the hills it stands in. */
+  .planted { animation: planted 900ms 260ms cubic-bezier(0.3, 1.35, 0.5, 1) both; }
+
   dialog[open] { animation: dialog-in 200ms var(--ease-settle); }
   dialog[open]::backdrop { animation: fade-in 200ms; }
 }
@@ -237,6 +243,7 @@
 @keyframes nudge { 40% { transform: translateY(6px); } }
 @keyframes choose { from { border-width: 1.5px; } to { border-width: 5px; } }
 @keyframes slide-in { from { transform: translateY(1.5rem) scale(0.96); } to { transform: none; } }
+@keyframes planted { from { transform: translateY(7rem); } to { transform: none; } }
 @keyframes pending { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 

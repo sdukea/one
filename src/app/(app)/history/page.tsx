@@ -42,7 +42,7 @@ export default async function HistoryPage() {
       <ul className="grid gap-4">
         {rows.map((c) => (
           <li key={c.id} {...projectTheme(seedOf(c.started_at))} className="grid overflow-hidden rounded-panel border border-line bg-raised shadow-plate @2xl:grid-cols-[13rem_minmax(0,1fr)]">
-            {/* Left where it was left: an abandoned project never comes into focus. */}
+            {/* Left where it was left: an abandoned project never sees the sun. */}
             <Artwork seed={seedOf(c.started_at)} focus={c.status === "shipped" ? 1 : activeFocus(c.milestones.filter((m) => m.completed_at).length / Math.max(c.milestones.length, 1))} className="h-28 @2xl:h-full" />
             <div className="grid content-start gap-4 p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">

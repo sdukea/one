@@ -1,6 +1,6 @@
 import "server-only";
 import { deflateSync } from "node:zlib";
-import { drawArtwork } from "@/domain/artwork";
+import { drawArtwork, raisedAt } from "@/domain/artwork";
 
 const CRC = Uint32Array.from({ length: 256 }, (_, n) => {
   let c = n;
@@ -19,17 +19,14 @@ function chunk(type: string, data: Buffer): Buffer {
   return out;
 }
 
-/** Artwork as a PNG data URI for the share-image renderer, which has no canvas. Each pixel becomes `cell` pixels. */
-export function artworkPng(seed: number, width: number, height: number, focus: number, cell: number): string {
-  const cols = Math.ceil(width / cell);
-  const rows = Math.ceil(height / cell);
-  const pixels = drawArtwork(seed, cols, rows, focus);
+/** A scene as a PNG data URI for the share-image renderer, which has no canvas. Coarse grain keeps the file small. */
+export function artworkPng(seed: number, width: number, height: number, focus: number): string {
+  const pixels = drawArtwork(seed, width, height, { raised: raisedAt(focus) }, 2);
   const raw = Buffer.alloc((width * 3 + 1) * height);
   for (let y = 0; y < height; y++) {
     let to = y * (width * 3 + 1) + 1;
-    const row = Math.floor(y / cell) * cols;
     for (let x = 0; x < width; x++) {
-      const from = (row + Math.floor(x / cell)) * 4;
+      const from = (y * width + x) * 4;
       raw[to++] = pixels[from]!;
       raw[to++] = pixels[from + 1]!;
       raw[to++] = pixels[from + 2]!;
