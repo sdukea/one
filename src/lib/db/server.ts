@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { cache } from "react";
+import { sessionCookies } from "@/lib/db/cookies";
 import { env } from "@/lib/env";
 import type { Database } from "@/types/database";
 
@@ -12,6 +13,7 @@ export type Db = SupabaseClient<Database>;
 export const getDb = cache(async (): Promise<Db> => {
   const store = await cookies();
   return createServerClient<Database>(env().NEXT_PUBLIC_SUPABASE_URL, env().NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
+    cookieOptions: sessionCookies,
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {

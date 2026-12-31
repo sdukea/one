@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   }
   if (!features.email()) return NextResponse.json({ sent: 0, failed: 0, skipped: "email is not configured" });
 
-  const { data, error } = await getAdminDb().rpc("claim_weekly_emails", { p_limit: 100 });
+  const { data, error } = await getAdminDb().rpc("claim_weekly_emails", { p_limit: 60 });
   if (error) return NextResponse.json({ error: { code: "claim_failed" } }, { status: 500 });
 
   let sent = 0;

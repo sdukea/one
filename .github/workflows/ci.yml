@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npx supabase start -x studio,realtime,storage-api,imgproxy,edge-runtime,logflare,vector,postgres-meta,supavisor > /dev/null
+      - run: npm run db:start > /dev/null
       - run: npm run env:local
       - run: npm run test:integration
       - run: npx playwright install --with-deps chromium

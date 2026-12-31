@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { recordVisit } from "@/lib/analytics/visits";
+import { sessionCookies } from "@/lib/db/cookies";
 
 const PROTECTED = /^\/(today|project|commit|leave|ship|ideas|shipped|history|review|settings|welcome)(\/|$)/;
 const SIGNED_OUT_ONLY = /^\/(login|signup)$/;
@@ -19,6 +20,7 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
 
   let response = NextResponse.next({ request });
   const db = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+    cookieOptions: sessionCookies,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {
