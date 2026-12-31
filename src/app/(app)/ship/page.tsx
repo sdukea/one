@@ -17,7 +17,7 @@ export default async function ShipPage() {
   if (!c) redirect("/shipped");
   if (!checkShippable(c.status, c.milestones).eligible) redirect("/project");
   return (
-    <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-20">
+    <div className="grid gap-14 @4xl:grid-cols-[minmax(0,1fr)_20rem] @4xl:gap-16">
       <div>
         <PageHeader title={`Ship ${c.title}`}><p>You said it would be done when: “{c.definition_of_done}”</p><p>If that’s true, write the record.</p></PageHeader>
         <ActionForm action={shipCommitment} className="grid max-w-xl gap-6">
@@ -30,7 +30,7 @@ export default async function ShipPage() {
           <div><SubmitButton variant="ship" size="lg" pendingLabel="Shipping">Ship it</SubmitButton></div>
         </ActionForm>
       </div>
-      <aside className="hidden lg:block"><LineList milestones={c.milestones} currentId={null} /></aside>
+      <aside className="hidden @4xl:block"><LineList milestones={c.milestones} currentId={null} /></aside>
     </div>
   );
 }

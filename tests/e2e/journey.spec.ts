@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { commit, signUp } from "./helpers";
 
 test("the whole journey: landing page to shipping history @mobile", async ({ page, browser }) => {
@@ -30,7 +30,8 @@ test("the whole journey: landing page to shipping history @mobile", async ({ pag
 
   // 7. Capture an idea from the keyboard without leaving the page.
   await page.keyboard.press("i");
-  await page.getByLabel("What’s the idea?").fill("TODO linter");
+  await expect(page.getByLabel("What’s the idea?")).toBeFocused();
+  await page.keyboard.type("TODO linter");
   await page.keyboard.press("Enter");
   await expect(page.getByText("Idea saved. It will keep.")).toBeVisible();
   await expect(page).toHaveURL(/\/today/);
@@ -80,7 +81,7 @@ test("the whole journey: landing page to shipping history @mobile", async ({ pag
   await page.goto("/shipped");
   await expect(page.getByRole("heading", { name: "1 project shipped" })).toBeVisible();
   await page.goto("/today");
-  await expect(page.getByText("room for one")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ada, you have room for one." })).toBeVisible();
 });
 
 test("leaving for an idea carries it into a new commitment", async ({ page }) => {
@@ -151,4 +152,58 @@ test("project editing: milestones, details and weekly review @mobile", async ({ 
   await expect(page.getByText("Review saved.")).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("What’s the one thing for next week?")).toHaveValue("Finish One");
+});
+
+test("the sample on the front page can be finished, and started again @mobile", async ({ page }) => {
+  await page.goto("/");
+  for (const m of ["Retries survive a restart", "Status page for one parcel", "Deployed, tracking a real parcel"]) {
+    await page.getByRole("button", { name: `Complete “${m}”` }).click();
+  }
+  await expect(page.getByRole("status").filter({ hasText: "You finished it." })).toBeVisible();
+  await page.getByRole("button", { name: "Start the sample again" }).click();
+  await expect(page.getByRole("button", { name: "Complete “Retries survive a restart”" })).toBeEnabled();
+});
+
+/** A click that works proves the page's scripts are running, so a key press afterwards means something. */
+async function openToday(page: Page) {
+  await page.goto("/today");
+  await page.getByRole("button", { name: "Check in" }).click();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByLabel("What did you work on?")).toHaveCount(0);
+}
+
+test("the commitment document follows the form, and shortcuts can be turned off", async ({ page }) => {
+  await signUp(page);
+  const sheet = page.getByRole("complementary", { name: "Your commitment so far" });
+  await page.getByLabel("What should we call you?").fill("Ada");
+  await page.getByLabel("Project name").fill("Parcel tracker");
+  await expect(sheet).toContainText("I’m going to finish Parcel tracker.");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Why do you want to finish it?").fill("Lost parcels");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("It’s done when…").fill("One parcel tracked");
+  await page.getByRole("button", { name: "In 1 month" }).click();
+  await expect(sheet).toContainText(/By\d+ \w+ \d{4}/);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Milestone 1", { exact: true }).fill("Schema");
+  await page.getByRole("button", { name: "Make this my commitment" }).click();
+  await expect(page).toHaveURL(/\/today/);
+
+  // The commitment stays in sight on other pages.
+  await page.goto("/ideas");
+  await expect(page.getByRole("banner").getByRole("link", { name: /Parcel tracker/ })).toBeVisible();
+
+  await openToday(page);
+  await page.keyboard.press("c");
+  await expect(page.getByLabel("What did you work on?")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Check in" })).toBeVisible();
+
+  await page.goto("/settings");
+  await page.getByLabel("Use keyboard shortcuts").uncheck();
+  await openToday(page);
+  await page.keyboard.press("c");
+  await page.keyboard.press("i");
+  await expect(page.getByLabel("What did you work on?")).toHaveCount(0);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });

@@ -59,6 +59,10 @@ Folders in parentheses group routes without changing the URL.
 ## Interface
 
 - `components/line/line.tsx`: the Line, the one visual motif.
+- `components/line/finish-track.tsx`: work against time on one bar.
+- `components/layout/active-commitment.tsx`: keeps the commitment in sight on every page. If it can't load, the page still does.
+- `components/commitments/commitment-document.tsx`: the promise, written out as the form is filled in.
+- `lib/client/shortcuts.ts`: single-key shortcuts, and the switch that turns them off.
 - `components/ui/form.tsx` ★ `ActionForm` connects a form to an action. Its comment explains a React behaviour that would have deleted people's text.
 - `components/commitments/milestone-list.tsx`: optimistic updates.
 - `components/commitments/commitment-flow.tsx`: four steps, one form.

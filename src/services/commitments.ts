@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { unwrap } from "@/lib/action";
 import type { Db } from "@/lib/db/server";
 import type { CommitmentInput } from "@/lib/validation/schemas";
@@ -8,7 +9,8 @@ export type Commitment = Tables<"commitments">;
 export type Milestone = Tables<"milestones">;
 export type CommitmentWithMilestones = Commitment & { milestones: Milestone[] };
 
-export async function getActiveCommitment(db: Db): Promise<CommitmentWithMilestones | null> {
+/** Memoised per request: the shell and the page both ask. */
+export const getActiveCommitment = cache(async (db: Db): Promise<CommitmentWithMilestones | null> => {
   const { data, error } = await db
     .from("commitments")
     .select("*, milestones(*)")
@@ -17,7 +19,7 @@ export async function getActiveCommitment(db: Db): Promise<CommitmentWithMilesto
     .maybeSingle();
   if (error) throw error;
   return data;
-}
+});
 
 export async function getCommitmentHistory(db: Db) {
   return unwrap(

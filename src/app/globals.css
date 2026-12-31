@@ -11,7 +11,10 @@
 [data-theme="dark"] {
   color-scheme: dark;
   --ground: #13211d;
-  --raised: #1a2c26;
+  --raised: #192a25;
+  --lift: #22372f;
+  --edge: rgb(230 237 231 / 0.09);
+  --press: rgb(4 10 8 / 0.55);
   --sunk: #0f1a17;
   --line: #2d423a;
   --line-strong: #5f7a6e;
@@ -30,6 +33,9 @@
   color-scheme: light;
   --ground: #edf2ec;
   --raised: #f9fbf7;
+  --lift: #ffffff;
+  --edge: rgb(255 255 255 / 0.9);
+  --press: rgb(20 36 31 / 0.16);
   --sunk: #e1e8df;
   --line: #c5d1c6;
   --line-strong: #6e8478;
@@ -48,6 +54,7 @@
   --color-*: initial;
   --color-ground: var(--ground);
   --color-raised: var(--raised);
+  --color-lift: var(--lift);
   --color-sunk: var(--sunk);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
@@ -82,11 +89,15 @@
   --text-hero--line-height: 0.96;
 
   --radius-*: initial;
-  --radius-control: 5px;
-  --radius-panel: 12px;
+  --radius-control: 7px;
+  --radius-panel: 14px;
 
   --shadow-*: initial;
   --shadow-float: var(--shadow);
+  /* A key: lit along the top edge, resting on the surface. Pressing removes the gap. */
+  --shadow-key: inset 0 1px 0 var(--edge), 0 1px 0 var(--press), 0 2px 5px -1px var(--press);
+  --shadow-key-down: inset 0 1px 2px var(--press);
+  --shadow-plate: inset 0 1px 0 var(--edge), 0 18px 40px -30px var(--press);
 
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -134,16 +145,53 @@
   width: 100%;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-control);
-  background: var(--sunk);
+  background-color: var(--sunk);
   color: var(--ink);
   padding: 0.625rem 0.75rem;
   font-size: 1rem;
   line-height: 1.5;
-  transition: border-color 140ms;
+  transition: border-color 140ms, background-color 140ms, box-shadow 140ms;
   &::placeholder { color: var(--muted); opacity: 0.85; }
   &:hover { border-color: var(--muted); }
-  &:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: var(--radius-control); }
+  &:focus-visible { outline: 2px solid var(--ink); outline-offset: -1px; border-radius: var(--radius-control); background-color: var(--ground); }
   &[aria-invalid="true"] { border-color: var(--danger); }
+}
+
+/* The arrow is ours, so every browser draws the same select. */
+@utility control-select {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237d958a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.8rem center;
+}
+
+/* Choices are segments of the line: outlined until chosen, then filled. */
+@utility choice {
+  appearance: none;
+  flex: none;
+  border: 1.5px solid var(--line-strong);
+  background: var(--sunk);
+  box-shadow: inset 0 0 0 0 var(--ink);
+  transition: box-shadow 200ms var(--ease-settle), border-color 140ms;
+  &:hover { border-color: var(--ink); }
+  &:checked { border-color: var(--ink); box-shadow: inset 0 -1.5rem 0 0 var(--ink); }
+  &:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+}
+
+@utility tick {
+  &::after {
+    content: "";
+    display: block;
+    width: 0.32rem;
+    height: 0.62rem;
+    margin: 0.06rem auto 0;
+    border: solid var(--ground);
+    border-width: 0 2px 2px 0;
+    transform: rotate(42deg) scale(0);
+    transition: transform 160ms 60ms var(--ease-settle);
+  }
+  &:checked::after { transform: rotate(42deg) scale(1); }
 }
 
 @utility text-link {
@@ -155,6 +203,22 @@
 }
 
 @layer components {
+  /* While something saves, the button carries a short stretch of line instead of a spinner. */
+  .btn[data-pending]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 3px;
+    background: currentColor;
+    transform-origin: left;
+    animation: pending 1100ms var(--ease-settle) infinite;
+  }
+
+  /* Content that replaces other content in answer to a click. */
+  .swap { animation: swap 260ms var(--ease-settle); }
+  .grow-x { transform-origin: left; animation: flood 700ms var(--ease-settle) both; }
+  .grow-y { transform-origin: bottom; animation: rise 700ms var(--ease-settle) both; }
+
   dialog[open] { animation: dialog-in 200ms var(--ease-settle); }
   dialog[open]::backdrop { animation: fade-in 200ms; }
 
@@ -180,6 +244,8 @@
 @keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes flood { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pending { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {

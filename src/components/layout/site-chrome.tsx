@@ -4,12 +4,14 @@ import { ButtonLink } from "@/components/ui/button";
 
 export function SiteHeader() {
   return (
-    <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
+    <header className="sticky top-0 z-30 bg-ground/92 backdrop-blur-md">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
       <Link href="/" aria-label="ONE, front page"><Wordmark /></Link>
       <nav aria-label="Account" className="flex items-center gap-1">
         <ButtonLink href="/login" prefetch={false} variant="quiet" size="sm">Log in</ButtonLink>
         <ButtonLink href="/signup" prefetch={false} variant="secondary" size="sm">Sign up</ButtonLink>
       </nav>
+      </div>
     </header>
   );
 }

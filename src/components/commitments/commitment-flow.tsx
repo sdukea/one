@@ -4,11 +4,12 @@ import { Plus, X } from "lucide-react";
 import { useEffect, useRef, useState, useTransition, type ReactNode, type SubmitEvent } from "react";
 import { onboardWithCommitment, onboardWithoutCommitment, startCommitment } from "@/actions/commitments";
 import { draftMilestones } from "@/actions/suggest";
+import { CommitmentDocument, type DocumentParts } from "./commitment-document";
 import { Segment } from "@/components/line/line";
 import { Button } from "@/components/ui/button";
 import { ActionForm, FormMessage, SubmitButton, TextArea, TextField, useFormState } from "@/components/ui/form";
 import { TimezoneInput } from "@/components/ui/timezone-input";
-import { addDays } from "@/domain/dates";
+import { addDays, formatDay } from "@/domain/dates";
 import type { ActionState } from "@/lib/action-state";
 import { cn } from "@/lib/cn";
 
@@ -34,6 +35,7 @@ interface Props {
 export function CommitmentFlow({ id, today, onboarding, defaults, ideaId, canSuggest }: Props) {
   const [step, setStep] = useState(0);
   const [rows, setRows] = useState<{ key: number; value: string }[]>([0, 1, 2].map((key) => ({ key, value: "" })));
+  const [draft, setDraft] = useState<DocumentParts>({ title: defaults?.title });
   const root = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
   const last = step === STEPS.length - 1;
@@ -60,18 +62,29 @@ export function CommitmentFlow({ id, today, onboarding, defaults, ideaId, canSug
     go(step + 1);
   }
 
+  /** Mirrors the form into the document beside it. The form stays the source of truth. */
+  function readDraft(form: HTMLFormElement) {
+    const value = (name: string) => String(new FormData(form).get(name) ?? "");
+    const date = value("targetDate");
+    setDraft({
+      title: value("title"), reason: value("reason"), definitionOfDone: value("definitionOfDone"),
+      targetDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? formatDay(date) : "",
+    });
+  }
+
   function handleFailure(state: ActionState) {
     const at = STEPS.findIndex((s) => s.fields.some((f) => state.fieldErrors?.[f]));
     if (at >= 0) go(at);
   }
 
   return (
-    <div ref={root} className="grid gap-10 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-16">
-      <ol aria-label="Steps" className="flex gap-2 md:grid md:content-start md:gap-0">
+    <div ref={root} className="@container">
+      <div className="grid gap-10 @2xl:grid-cols-[9.5rem_minmax(0,1fr)] @2xl:gap-12 @5xl:grid-cols-[9.5rem_minmax(0,1fr)_21rem]">
+      <ol aria-label="Steps" className="flex gap-2 @2xl:grid @2xl:content-start @2xl:gap-0">
         {STEPS.map((s, i) => (
-          <li key={s.key} aria-current={i === step ? "step" : undefined} className="flex-1 md:grid md:grid-cols-[auto_minmax(0,1fr)] md:gap-4">
-            <Segment done={false} current={i <= step} className={cn("h-2 w-full md:mb-1 md:h-14 md:w-2.5", i < step && "bg-ink")} />
-            <span className={cn("hidden md:block md:pt-1", i === step ? "font-medium" : "text-muted")}>{s.label}</span>
+          <li key={s.key} aria-current={i === step ? "step" : undefined} className="flex-1 @2xl:grid @2xl:grid-cols-[auto_minmax(0,1fr)] @2xl:gap-4">
+            <Segment done={false} current={i <= step} className={cn("h-2 w-full @2xl:mb-1 @2xl:h-14 @2xl:w-2.5", i < step && "bg-ink")} />
+            <span className={cn("hidden @2xl:block @2xl:pt-1", i === step ? "font-medium" : "text-muted")}>{s.label}</span>
           </li>
         ))}
       </ol>
@@ -79,7 +92,8 @@ export function CommitmentFlow({ id, today, onboarding, defaults, ideaId, canSug
       <div className="max-w-xl">
         <ActionForm
           action={onboarding ? onboardWithCommitment : startCommitment}
-          onSubmit={handleSubmit}
+          onInput={(e) => readDraft(e.currentTarget)}
+          onSubmit={(e) => { readDraft(e.currentTarget); handleSubmit(e); }}
           onFailure={handleFailure}
           noValidate
           quiet
@@ -107,7 +121,7 @@ export function CommitmentFlow({ id, today, onboarding, defaults, ideaId, canSug
               name="definitionOfDone" label="It’s done when…" rows={4} maxLength={1000} required
               hint="Make it something you could check. “Deployed, and three friends have used it” works. “Polished” doesn’t."
             />
-            <TargetDate today={today} />
+            <TargetDate today={today} onPick={(date) => setDraft((d) => ({ ...d, targetDate: formatDay(date) }))} />
           </Step>
 
           <Step index={3} step={step} title="How will you get there?">
@@ -118,16 +132,21 @@ export function CommitmentFlow({ id, today, onboarding, defaults, ideaId, canSug
           <div className="grid gap-4">
             <div className="flex flex-wrap items-center gap-3">
               {last ? (
-                <SubmitButton pendingLabel="Committing">Make this my commitment</SubmitButton>
+                <SubmitButton size="lg" pendingLabel="Committing">Make this my commitment</SubmitButton>
               ) : (
-                <Button type="submit">Continue</Button>
+                <Button type="submit" size="lg">Continue</Button>
               )}
-              {step > 0 && <Button variant="quiet" onClick={() => go(step - 1)}>Back</Button>}
+              {step > 0 && <Button variant="quiet" size="lg" onClick={() => go(step - 1)}>Back</Button>}
             </div>
             <FormMessage />
           </div>
         </ActionForm>
         {onboarding && step === 0 && <SkipForNow root={root} />}
+      </div>
+
+        <aside aria-label="Your commitment so far" className="hidden @5xl:block">
+          <CommitmentDocument {...draft} milestones={rows.map((r) => r.value).filter((v) => v.trim())} className="sticky top-12" />
+        </aside>
       </div>
     </div>
   );
@@ -135,21 +154,26 @@ export function CommitmentFlow({ id, today, onboarding, defaults, ideaId, canSug
 
 function Step({ index, step, title, children }: { index: number; step: number; title: string; children: ReactNode }) {
   return (
-    <section data-step={index} hidden={index !== step} aria-label={title}>
+    <section data-step={index} hidden={index !== step} aria-label={title} className="swap">
       <h1 className="display mb-8 text-3xl">{title}</h1>
       <div className="grid gap-6">{children}</div>
     </section>
   );
 }
 
-function TargetDate({ today }: { today: string }) {
+function TargetDate({ today, onPick }: { today: string; onPick: (date: string) => void }) {
   const [date, setDate] = useState("");
+  // Setting a field from code fires no input event, so the document is told directly.
+  const pick = (value: string) => {
+    setDate(value);
+    onPick(value);
+  };
   return (
     <div className="grid gap-3">
       <TextField name="targetDate" label="When do you want to ship?" type="date" min={today} max={addDays(today, 730)} value={date} onChange={(e) => setDate(e.target.value)} required />
       <div className="flex flex-wrap gap-2">
         {PRESETS.map((p) => (
-          <Button key={p.days} variant="secondary" size="sm" onClick={() => setDate(addDays(today, p.days))}>In {p.label}</Button>
+          <Button key={p.days} variant="secondary" size="sm" aria-pressed={date === addDays(today, p.days)} className="aria-pressed:border-ink" onClick={() => pick(addDays(today, p.days))}>In {p.label}</Button>
         ))}
       </div>
     </div>

@@ -1,28 +1,19 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { captureIdea } from "@/actions/ideas";
-import { Button } from "@/components/ui/button";
+import { Button, Kbd } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { ActionForm, SubmitButton, TextArea, TextField } from "@/components/ui/form";
+import { useShortcut } from "@/lib/client/shortcuts";
 
 /** Press I, type, press Enter. The dialog closes itself so you can go back to work. */
 export function CaptureIdea() {
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      const target = e.target as HTMLElement;
-      const typing = target.closest("input, textarea, select, [contenteditable], dialog");
-      if (e.key.toLowerCase() !== "i" || e.metaKey || e.ctrlKey || e.altKey || typing) return;
-      e.preventDefault();
-      setOpen(true);
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  useShortcut("i", () => setOpen(true));
 
   useEffect(() => {
     if (!saved) return;
@@ -32,10 +23,10 @@ export function CaptureIdea() {
 
   return (
     <>
-      <Button variant="secondary" size="sm" onClick={() => setOpen(true)} aria-keyshortcuts="i">
+      <Button variant="secondary" size="sm" onClick={() => setOpen(true)} aria-keyshortcuts="i" className="md:h-10 md:justify-start">
         <Plus aria-hidden />
-        <span>Idea</span>
-        <kbd aria-hidden className="hidden font-mono text-sm text-muted lg:inline">I</kbd>
+        <span><span className="hidden md:inline">Capture an </span><span className="capitalize md:normal-case">idea</span></span>
+        <Kbd className="ml-auto">I</Kbd>
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} title="Capture an idea">
         <ActionForm
@@ -56,8 +47,8 @@ export function CaptureIdea() {
       </Dialog>
       <div role="status" className="pointer-events-none fixed inset-x-4 bottom-20 z-50 flex justify-center sm:bottom-6">
         {saved && (
-          <p className="rounded-control border border-line bg-raised px-4 py-2.5 text-sm shadow-float">
-            Idea saved. It will keep.
+          <p className="swap flex items-center gap-2.5 rounded-control border border-line-strong bg-lift px-4 py-3 text-sm font-medium shadow-float">
+            <Check aria-hidden className="size-4" />Idea saved. It will keep.
           </p>
         )}
       </div>

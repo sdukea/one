@@ -26,7 +26,7 @@ export function LeaveFlow({ commitment: c, idea, coolingOffHours }: Props) {
   if (!reflecting || !reason) {
     return (
       <form
-        className="grid max-w-xl gap-8"
+        className="grid max-w-2xl gap-8"
         onSubmit={(e: SubmitEvent<HTMLFormElement>) => {
           e.preventDefault();
           if (reason) setReflecting(true);
@@ -38,7 +38,7 @@ export function LeaveFlow({ commitment: c, idea, coolingOffHours }: Props) {
         </p>
         <RadioGroup name="reason" legend="Reason" defaultValue={reason ?? undefined} onChange={(v) => setReason(v as LeaveReason)} options={LEAVE_REASONS.map((value) => ({ value, label: LEAVE_REASON_LABELS[value] }))} />
         <TextArea name="explanation" label="Anything to add?" optional maxLength={1000} value={explanation} onChange={(e) => setExplanation(e.target.value)} />
-        <div className="flex flex-wrap gap-3"><Button type="submit">Continue</Button></div>
+        <div className="flex flex-wrap gap-3"><Button type="submit" size="lg">Continue</Button></div>
       </form>
     );
   }
@@ -52,7 +52,7 @@ export function LeaveFlow({ commitment: c, idea, coolingOffHours }: Props) {
   );
 
   return (
-    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-20">
+    <div className="swap grid gap-12 @4xl:grid-cols-2 @4xl:gap-16">
       <section aria-label="What you started" className="grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-6">
         <LineMark done={c.done} total={c.total} className="min-h-72" />
         <div className="grid content-start gap-7">
@@ -66,15 +66,15 @@ export function LeaveFlow({ commitment: c, idea, coolingOffHours }: Props) {
         </div>
       </section>
 
-      <div className="grid content-start gap-10">
-        <p className="text-xl">{LEAVE_PROMPTS[reason]}</p>
+      <div className="grid content-start gap-8">
+        <p className="text-xl leading-relaxed">{LEAVE_PROMPTS[reason]}</p>
         <div className="flex flex-wrap items-start gap-3">
           <ActionForm action={stayWithCommitment} className="grid gap-2">{hidden}<SubmitButton pendingLabel="One moment">Stay with {c.title.length > 20 ? "it" : c.title}</SubmitButton></ActionForm>
           {coolingOffHours > 0 && (
             <ActionForm action={sleepOnLeaving} className="grid gap-2">{hidden}<SubmitButton variant="secondary" pendingLabel="One moment">Sleep on it for {coolingOffHours} hours</SubmitButton></ActionForm>
           )}
         </div>
-        <ActionForm action={leaveCommitment} className="grid gap-4 border-t border-line pt-8">
+        <ActionForm action={leaveCommitment} className="grid gap-5 rounded-panel border border-line bg-raised p-5 sm:p-6">
           {hidden}
           {idea && <input type="hidden" name="ideaId" value={idea.id} />}
           <TextArea name="reflection" label="What will you take with you?" hint="A lesson, a piece of code, a decision. It’s kept with the project." optional maxLength={2000} />

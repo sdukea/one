@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { saveSettings } from "@/actions/account";
 import { deleteAccount, signOut } from "@/actions/auth";
 import { disconnectGitHub } from "@/actions/github";
+import { ShortcutSettings } from "@/components/settings/shortcut-settings";
 import { ThemeToggle } from "@/components/settings/theme-toggle";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
@@ -34,9 +35,10 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   const notice = typeof params.github === "string" ? GITHUB_RESULT[params.github] : undefined;
 
   return (
-    <div className="max-w-2xl">
+    <div>
       <PageHeader title="Settings">Logged in as {user?.email}</PageHeader>
-      <div className="grid gap-14">
+      <div className="grid border-b border-line">
+        <Section title="You" about="How ONE addresses you, and when your days and weeks begin.">
         <ActionForm action={saveSettings} className="grid gap-6">
           <TextField name="displayName" label="Display name" hint="Shown on public pages you choose to publish." defaultValue={profile.display_name} maxLength={60} required />
           <SelectField name="timezone" label="Timezone" defaultValue={profile.timezone}>{zones.map((z) => <option key={z}>{z}</option>)}</SelectField>
@@ -46,8 +48,11 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
           {features.email() && <CheckField name="weeklyEmail" label="Email me on Fridays to review my week" hint="One email a week, and a link in each to stop." defaultChecked={profile.weekly_email_opt_in} />}
           <div><SubmitButton pendingLabel="Saving">Save settings</SubmitButton></div>
         </ActionForm>
+        </Section>
 
-        <Section title="Appearance"><ThemeToggle theme={jar.get("one_theme")?.value === "light" ? "light" : "dark"} /></Section>
+        <Section title="Appearance" about="Saved on this device."><ThemeToggle theme={jar.get("one_theme")?.value === "light" ? "light" : "dark"} /></Section>
+
+        <Section title="Keyboard" about="Single keys that work when you aren’t typing. Turn them off if you use voice control."><ShortcutSettings /></Section>
 
         <Section title="GitHub">
           {notice && <p role="status">{notice}</p>}
@@ -65,9 +70,9 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
           ) : <p className="text-muted">You can link any public repository from your project page by pasting its address. No connection needed.</p>}
         </Section>
 
-        <Section title="Invite a developer">
-          <p className="text-muted">Know somebody with eleven unfinished repositories? {(invited ?? 0) > 0 && `${plural(invited ?? 0, "person", "people")} joined from your link.`}</p>
-          <div className="flex flex-wrap items-center gap-3"><code className="font-mono text-sm break-all">{invite}</code><CopyButton value={invite} variant="secondary" size="sm">Copy link</CopyButton></div>
+        <Section title="Invite a developer" about="Know somebody with eleven unfinished repositories?">
+          {(invited ?? 0) > 0 && <p>{plural(invited ?? 0, "person", "people")} joined from your link.</p>}
+          <div className="flex flex-wrap items-center gap-3"><code className="rounded-control border border-line bg-sunk px-3 py-2 font-mono text-sm break-all">{invite}</code><CopyButton value={invite} variant="secondary" size="sm">Copy link</CopyButton></div>
         </Section>
 
         <Section title="Your data">
@@ -75,8 +80,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
           <form action={signOut}><Button type="submit" variant="secondary" size="sm">Log out</Button></form>
         </Section>
 
-        <Section title="Delete account">
-          <p className="text-muted">This removes every project, idea, review and public page. It can’t be undone.</p>
+        <Section title="Delete account" about="This removes every project, idea, review and public page. It can’t be undone.">
           <ActionForm action={deleteAccount} className="grid max-w-sm gap-3">
             <TextField name="confirm" label="Type “delete” to confirm" autoComplete="off" autoCapitalize="none" />
             <div><SubmitButton variant="danger" size="sm" pendingLabel="Deleting">Delete my account</SubmitButton></div>
@@ -87,6 +91,11 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return <section className="grid gap-4 border-t border-line pt-8"><h2 className="text-lg font-semibold">{title}</h2>{children}</section>;
+function Section({ title, about, children }: { title: string; about?: ReactNode; children: ReactNode }) {
+  return (
+    <section className="grid gap-x-12 gap-y-5 border-t border-line py-9 @3xl:grid-cols-[16rem_minmax(0,1fr)]">
+      <div className="grid content-start gap-1.5"><h2 className="text-lg font-semibold">{title}</h2>{about && <p className="text-sm text-muted">{about}</p>}</div>
+      <div className="grid max-w-xl content-start gap-4">{children}</div>
+    </section>
+  );
 }

@@ -45,25 +45,27 @@ export function MilestoneList({ commitmentId, milestones, editable = false }: { 
   return (
     <MotionConfig reducedMotion="user" transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}>
       <div className="grid gap-4">
-        <p className="text-sm text-muted" aria-live="polite">{done} of {total} {total === 1 ? "milestone" : "milestones"} done</p>
+        <p className="text-lg font-semibold" aria-live="polite">{done} of {total} {total === 1 ? "milestone" : "milestones"} done</p>
         <ol className="grid" aria-label="Milestones">
           {items.map((m, i) => {
             const isDone = m.completed_at !== null;
             const isCurrent = m.id === current?.id;
             return (
-              <motion.li key={m.id} layout="position" aria-current={isCurrent ? "step" : undefined} className="group grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
+              <motion.li key={m.id} layout="position" aria-current={isCurrent ? "step" : undefined} className="group grid grid-cols-[auto_minmax(0,1fr)] gap-x-3.5">
                 <button
                   type="button"
                   aria-pressed={isDone}
                   aria-label={isDone ? `Reopen “${m.title}”` : `Complete “${m.title}”`}
                   onClick={() => run({ type: "toggle", id: m.id, done: !isDone }, () => toggleMilestone(m.id, !isDone))}
                   className={cn(
-                    "relative mb-1 grid min-h-12 w-8 place-items-center overflow-hidden rounded-[3px] border transition-colors",
-                    isDone ? "border-brass text-on-brass" : isCurrent ? "border-ink text-ink hover:bg-raised" : "border-line-strong text-muted hover:border-ink",
+                    "relative mb-1 grid min-h-12 w-9 place-items-center overflow-hidden rounded-[4px] border transition-[background-color,border-color,scale] duration-150 active:scale-95",
+                    isDone ? "border-brass text-on-brass" : isCurrent ? "border-2 border-ink bg-lift text-ink" : "border-line-strong text-muted hover:border-ink hover:bg-raised",
                   )}
                 >
                   <motion.span aria-hidden className="absolute inset-0 origin-bottom bg-brass" initial={false} animate={{ scaleY: isDone ? 1 : 0 }} />
-                  <Check aria-hidden className={cn("relative size-4", !isDone && "opacity-0 transition-opacity group-hover:opacity-50")} />
+                  <motion.span aria-hidden className="relative" initial={false} animate={{ scale: isDone ? [0.4, 1.25, 1] : 1 }}>
+                    <Check strokeWidth={2.75} className={cn("size-4", !isDone && "opacity-0 transition-opacity group-hover:opacity-50 group-focus-within:opacity-50")} />
+                  </motion.span>
                 </button>
                 {editing === m.id ? (
                   <ActionForm action={renameMilestone} onSuccess={() => setEditing(null)} className="grid gap-2 pb-4">
@@ -79,7 +81,7 @@ export function MilestoneList({ commitmentId, milestones, editable = false }: { 
                   <div className="flex min-w-0 items-start gap-2 pt-2.5 pb-3">
                     <span className={cn("min-w-0 flex-1 leading-snug break-words", isDone ? "text-brass-ink" : isCurrent ? "font-semibold" : "text-muted")}>{m.title}</span>
                     {editable && (
-                      <span className="-mt-1.5 flex shrink-0">
+                      <span className="-mt-1.5 flex shrink-0 transition-opacity duration-150 focus-within:opacity-100 group-hover:opacity-100 pointer-fine:opacity-70">
                         <Button variant="quiet" size="icon" disabled={i === 0} aria-label={`Move “${m.title}” up`} onClick={() => move(i, i - 1)}><ArrowUp aria-hidden /></Button>
                         <Button variant="quiet" size="icon" disabled={i === items.length - 1} aria-label={`Move “${m.title}” down`} onClick={() => move(i, i + 1)}><ArrowDown aria-hidden /></Button>
                         <Button variant="quiet" size="icon" aria-label={`Edit “${m.title}”`} onClick={() => setEditing(m.id)}><Pencil aria-hidden /></Button>

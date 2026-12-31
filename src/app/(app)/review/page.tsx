@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { saveWeeklyReview } from "@/actions/account";
 import { PageHeader } from "@/components/layout/page-header";
+import { Figures } from "@/components/ui/panel";
 import { ActionForm, RadioGroup, SubmitButton, TextArea } from "@/components/ui/form";
 import { addDays, formatDay, plural } from "@/domain/dates";
 import { getProgress } from "@/domain/progress";
@@ -31,12 +32,22 @@ export default async function ReviewPage() {
   const r = week.review;
   const progress = active && getProgress(active.milestones);
   return (
-    <div className="max-w-2xl">
+    <div>
       <PageHeader title="Your week">
-        {formatDay(week.weekStart, "short")} to {formatDay(addDays(week.weekStart, 6), "short")}. {statsSentence(week.stats)}
+        {formatDay(week.weekStart, "short")} to {formatDay(addDays(week.weekStart, 6), "short")}.
         {active && progress && ` ${active.title} is at ${progress.done} of ${progress.total} milestones.`}
       </PageHeader>
-      <ActionForm action={saveWeeklyReview} className="grid gap-8">
+      <Figures
+        className="mb-10 border-y border-line py-6"
+        items={[
+          { label: week.stats.milestones === 1 ? "milestone done" : "milestones done", value: week.stats.milestones },
+          { label: week.stats.entries === 1 ? "check-in" : "check-ins", value: week.stats.entries },
+          { label: week.stats.ideas === 1 ? "idea saved for later" : "ideas saved for later", value: week.stats.ideas },
+          ...(week.stats.shipped > 0 ? [{ label: "shipped", value: week.stats.shipped }] : []),
+        ]}
+      />
+      <div className="grid gap-16 @4xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <ActionForm action={saveWeeklyReview} className="grid max-w-2xl content-start gap-8">
         <TextArea name="accomplished" label="What did you accomplish?" optional defaultValue={r?.accomplished} maxLength={2000} />
         <TextArea name="slowedBy" label="What slowed you down?" optional defaultValue={r?.slowed_by} maxLength={2000} />
         <RadioGroup name="meaningful" legend="Did you make meaningful progress?" columns defaultValue={r?.meaningful} options={[{ value: "yes", label: "Yes" }, { value: "somewhat", label: "Some" }, { value: "no", label: "No" }]} />
@@ -45,10 +56,10 @@ export default async function ReviewPage() {
         <div><SubmitButton pendingLabel="Saving">{r ? "Update review" : "Save review"}</SubmitButton></div>
       </ActionForm>
       {past.length > 0 && (
-        <section aria-labelledby="past" className="mt-20 grid gap-8">
-          <h2 id="past" className="text-xl font-semibold tracking-tight">Earlier weeks</h2>
+        <section aria-labelledby="past" className="grid content-start gap-8">
+          <h2 id="past" className="text-lg font-semibold">Earlier weeks</h2>
           {past.map((p) => (
-            <article key={p.id} className="grid gap-1.5 break-words">
+            <article key={p.id} className="grid gap-1.5 border-t border-line pt-5 break-words">
               <h3 className="font-semibold">{formatDay(p.week_start)}</h3>
               <p className="text-muted">{VERDICT[p.meaningful]}{p.tempted ? ", and was tempted to leave" : ""}. {statsSentence(p.stats)}</p>
               {p.accomplished && <p className="whitespace-pre-line">{p.accomplished}</p>}
@@ -57,6 +68,7 @@ export default async function ReviewPage() {
           ))}
         </section>
       )}
+      </div>
     </div>
   );
 }

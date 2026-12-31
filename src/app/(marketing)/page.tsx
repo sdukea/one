@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { LineList } from "@/components/line/line";
+import { CommitmentDocument } from "@/components/commitments/commitment-document";
+import { Demo } from "@/components/line/demo";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { LEAVE_REASON_LABELS } from "@/domain/commitment";
 import { cn } from "@/lib/cn";
@@ -23,23 +24,33 @@ export default function LandingPage() {
         </p>
         <div className="mt-9 flex flex-wrap gap-3">
           <ButtonLink href="/signup" prefetch={false} size="lg">Make your commitment</ButtonLink>
-          <ButtonLink href="#one" size="lg" variant="quiet">See how it works</ButtonLink>
+          <ButtonLink href="#one" size="lg" variant="quiet" className="max-sm:px-3">See how it works</ButtonLink>
         </div>
-        <Preview />
+        <Demo />
       </Section>
 
       <Section id="one" title="A hundred ideas. One commitment.">
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
+          <div>
         <Lead>You choose a single project, write down why it matters, and say what finished looks like. Until you ship it or step away from it on purpose, that’s the project.</Lead>
         <p className="mt-6 max-w-xl text-muted">It isn’t a reminder or a setting. It’s an index in the database, and there’s no way to be signed in and around it:</p>
         <pre className="mt-4 overflow-x-auto rounded-control bg-sunk p-5 font-mono text-sm leading-relaxed" tabIndex={0} aria-label="SQL that enforces one active commitment"><code>{`create unique index one_active_commitment_per_user
   on commitments (user_id)
   where (status = 'active');`}</code></pre>
+          </div>
+          <CommitmentDocument
+            title="Parcel tracker" reason="I check four carrier sites every morning, and I’ve started this twice already."
+            definitionOfDone="It’s deployed, and has tracked three real parcels for a week." targetDate="14 March"
+            milestones={["Schema and migrations", "Carrier webhooks arrive and are stored", "Retries survive a restart", "Status page for one parcel", "Deployed, tracking a real parcel"]}
+            className="self-start"
+          />
+        </div>
       </Section>
 
       <Section title="Write the idea down. Go back to work.">
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
           <Lead>Good ideas arrive when the current project gets hard. Press <kbd className="rounded-[3px] border border-line-strong px-1.5 font-mono text-base">I</kbd>, type a line, press Enter. It’s in your vault, and you haven’t left what you were doing.</Lead>
-          <div className="self-start rounded-panel border border-line bg-raised p-6" role="img" aria-label="Example: capturing the idea “CLI that turns TODO comments into issues”">
+          <div className="self-start rounded-panel border border-line bg-raised p-6 shadow-plate" role="img" aria-label="Example: capturing the idea “CLI that turns TODO comments into issues”">
             <p className="font-medium">What’s the idea?</p>
             <p className="mt-2 rounded-control border border-line-strong bg-sunk px-3 py-2.5">CLI that turns TODO comments into issues</p>
             <p className="mt-4 text-sm text-muted">Then back to work.</p>
@@ -54,9 +65,9 @@ export default function LandingPage() {
             <Lead>Some projects should end. ONE asks for a reason, then shows you the one you had for starting.</Lead>
             <p className="max-w-xl text-muted">You can stay, sleep on it, pause it or go. Whatever you choose is recorded without judgement, so next time you’ll know whether you leave because projects are wrong or because they got difficult.</p>
           </div>
-          <ul className="grid content-start gap-2" aria-label="Reasons ONE offers">
+          <ul className="grid content-start border-b border-line" aria-label="Reasons ONE offers">
             {Object.entries(LEAVE_REASON_LABELS).map(([key, label]) => (
-              <li key={key} className="rounded-control border border-line px-4 py-2.5">{label}</li>
+              <li key={key} className="border-t border-line py-3.5 text-lg">{label}</li>
             ))}
           </ul>
         </div>
@@ -64,8 +75,8 @@ export default function LandingPage() {
 
       <Section title="Shipped means what you said it meant.">
         <Lead>Not commits, hours or a percentage you typed in. You set the milestones; when every one is done, you ship, and the project joins a permanent record of things you finished.</Lead>
-        <figure className="mt-10">
-          <div className="grid min-h-80 content-between gap-10 rounded-panel bg-brass p-6 text-on-brass sm:p-10">
+        <figure className="mt-12">
+          <div className="grid min-h-96 content-between gap-10 rounded-panel bg-brass p-6 text-on-brass sm:p-10">
             <p className="font-medium">You finished it.</p>
             <div>
               <p className="display text-3xl sm:text-hero">Parcel tracker</p>
@@ -77,14 +88,14 @@ export default function LandingPage() {
       </Section>
 
       <Section title="Questions">
-        <div className="max-w-2xl">
+        <div className="max-w-3xl border-t border-line">
           {FAQ.map((f) => (
             <details key={f.q} className="group border-b border-line">
-              <summary className="flex items-baseline justify-between gap-6 py-4 text-lg font-medium">
+              <summary className="flex items-baseline justify-between gap-6 rounded-control py-5 text-lg font-medium">
                 {f.q}
                 <span aria-hidden className="text-muted transition-transform duration-200 group-open:rotate-45">+</span>
               </summary>
-              <p className="pb-6 text-muted">{f.a}</p>
+              <p className="swap max-w-2xl pb-6 text-muted">{f.a}</p>
             </details>
           ))}
         </div>
@@ -94,7 +105,7 @@ export default function LandingPage() {
         <form action="/signup" className="flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-end">
           <label className="grid flex-1 gap-2">
             <span className="text-muted">The project you keep meaning to get back to</span>
-            <input name="project" required maxLength={80} autoComplete="off" className="control h-13 text-lg" />
+            <input name="project" required maxLength={80} autoComplete="off" className="control h-13 px-4 text-lg" />
           </label>
           <Button type="submit" size="lg">Commit to it</Button>
         </form>
@@ -109,7 +120,7 @@ function Section({ id, title, children, className, last }: { id?: string; title?
       <span aria-hidden className={cn("mb-1.5 block w-2 overflow-hidden rounded-[2px] border border-line-strong/70 sm:w-2.5", last && "mb-0")}>
         <span className="read-fill block h-full w-full bg-brass" />
       </span>
-      <div className={cn("pt-20 pb-20 sm:pt-32 sm:pb-28", className)}>
+      <div className={cn("pt-16 pb-16 sm:pt-28 sm:pb-24", className)}>
         {title && <h2 className="display mb-8 max-w-[18ch] text-3xl">{title}</h2>}
         {children}
       </div>
@@ -118,35 +129,3 @@ function Section({ id, title, children, className, last }: { id?: string; title?
 }
 
 const Lead = ({ children }: { children: ReactNode }) => <p className="max-w-xl text-lg">{children}</p>;
-
-const done = "2026-01-01";
-const SAMPLE = [
-  { id: "1", title: "Schema and migrations", position: 0, completed_at: done },
-  { id: "2", title: "Carrier webhooks arrive and are stored", position: 1, completed_at: done },
-  { id: "3", title: "Retries survive a restart", position: 2, completed_at: null },
-  { id: "4", title: "Status page for one parcel", position: 3, completed_at: null },
-  { id: "5", title: "Deployed, tracking a real parcel", position: 4, completed_at: null },
-];
-
-/** The real components with sample data, so the preview can't drift from the product. */
-function Preview() {
-  return (
-    <figure className="mt-16 sm:mt-24">
-      <div className="grid gap-12 rounded-panel border border-line bg-raised p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
-        <div className="grid content-start gap-10">
-          <div>
-            <p className="text-lg font-semibold">Parcel tracker</p>
-            <p className="text-muted">Shipping 14 March. 3 milestones left: about one every 6 days gets you there.</p>
-          </div>
-          <div className="grid gap-3">
-            <p className="text-muted">Do this next</p>
-            <p className="display text-2xl sm:text-3xl">Write the failing test for a dropped webhook</p>
-            <p className="text-muted">Current milestone: Retries survive a restart</p>
-          </div>
-        </div>
-        <LineList milestones={SAMPLE} currentId="3" label="Sample milestones" />
-      </div>
-      <figcaption className="mt-3 flex items-center gap-2 text-sm text-muted">Sample project. Yours starts with whatever you’ve been putting off.</figcaption>
-    </figure>
-  );
-}

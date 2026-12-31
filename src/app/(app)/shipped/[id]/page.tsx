@@ -29,7 +29,7 @@ export default async function ShipmentPage({ params, searchParams }: PageProps<"
 
   return (
     <div className="grid gap-16">
-      <section className="relative -mx-5 -mt-6 min-h-[62vh] overflow-hidden sm:mx-0 sm:-mt-4 sm:rounded-panel">
+      <section className="relative -mx-5 -mt-6 min-h-[62vh] overflow-hidden sm:mx-0 sm:mt-0 sm:rounded-panel">
         <div aria-hidden className={cn("absolute inset-0 bg-brass", fresh && "shipped-flood")} />
         {fresh && <div aria-hidden className="shipped-bar absolute inset-y-0 left-0 w-3 bg-brass" />}
         <div className={cn("relative grid min-h-[62vh] content-between gap-12 p-6 text-on-brass sm:p-12", fresh && "shipped-copy")}>
@@ -44,7 +44,7 @@ export default async function ShipmentPage({ params, searchParams }: PageProps<"
           </div>
         </div>
       </section>
-      <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-20">
+      <div className="grid gap-14 @4xl:grid-cols-[minmax(0,1fr)_22rem] @4xl:gap-16">
         <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6">
           <LineMark done={s.milestones_total} total={s.milestones_total} />
           <dl className="grid max-w-2xl content-start gap-8">

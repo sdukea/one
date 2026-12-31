@@ -59,6 +59,13 @@ export interface Pace {
   sentence: string;
 }
 
+/** How much of the time between start and target has gone, from 0 to 1. */
+export function getElapsed({ today, startDate, targetDate }: Pick<PaceInput, "today" | "startDate" | "targetDate">): number {
+  const span = daysBetween(startDate, targetDate);
+  if (span <= 0) return 1;
+  return Math.min(Math.max(daysBetween(startDate, today) / span, 0), 1);
+}
+
 /** Turns dates and milestones into one plain sentence about what is left. */
 export function getPace({ today, startDate, targetDate, done, total }: PaceInput): Pace {
   const daysLeft = daysBetween(today, targetDate);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPace, summariseHistory } from "@/domain/commitment";
+import { getElapsed, getPace, summariseHistory } from "@/domain/commitment";
 import { addDays, calendarDate, daysBetween, relativeDay } from "@/domain/dates";
 import { checkShippable, getProgress, moveItem } from "@/domain/progress";
 
@@ -77,6 +77,19 @@ describe("getPace", () => {
     expect(getPace({ ...base, targetDate: "2026-05-12" }).state).toBe("tight");
     expect(getPace({ ...base, startDate: "2026-04-10", done: 1 }).state).toBe("tight");
     expect(getPace({ ...base, done: 4 }).state).toBe("ready");
+  });
+});
+
+describe("getElapsed", () => {
+  const span = { startDate: "2026-05-01", targetDate: "2026-05-11" };
+  it("is the share of the time that has gone", () => {
+    expect(getElapsed({ ...span, today: "2026-05-01" })).toBe(0);
+    expect(getElapsed({ ...span, today: "2026-05-06" })).toBe(0.5);
+  });
+  it("stays between 0 and 1, whatever the dates", () => {
+    expect(getElapsed({ ...span, today: "2026-06-30" })).toBe(1);
+    expect(getElapsed({ ...span, today: "2026-04-01" })).toBe(0);
+    expect(getElapsed({ startDate: "2026-05-01", targetDate: "2026-05-01", today: "2026-05-01" })).toBe(1);
   });
 });
 
