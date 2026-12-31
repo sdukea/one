@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { saveSettings } from "@/actions/account";
 import { deleteAccount, signOut } from "@/actions/auth";
@@ -50,7 +51,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         </ActionForm>
         </Section>
 
-        <Section title="Appearance" about="Saved on this device."><ThemeToggle theme={jar.get("one_theme")?.value === "light" ? "light" : "dark"} /></Section>
+        <Section title="Appearance" about="Saved on this device."><ThemeToggle theme={jar.get("one_theme")?.value === "dark" ? "dark" : "light"} /></Section>
 
         <Section title="Keyboard" about="Single keys that work when you aren’t typing. Turn them off if you use voice control."><ShortcutSettings /></Section>
 
@@ -77,6 +78,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
 
         <Section title="Your data">
           <a href="/api/export" download className="text-link justify-self-start py-1">Download everything as JSON</a>
+          <Link href="/privacy" className="text-link justify-self-start py-1">What ONE stores, and who can see it</Link>
           <form action={signOut}><Button type="submit" variant="secondary" size="sm">Log out</Button></form>
         </Section>
 
@@ -94,7 +96,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
 function Section({ title, about, children }: { title: string; about?: ReactNode; children: ReactNode }) {
   return (
     <section className="grid gap-x-12 gap-y-5 border-t border-line py-9 @3xl:grid-cols-[16rem_minmax(0,1fr)]">
-      <div className="grid content-start gap-1.5"><h2 className="text-lg font-semibold">{title}</h2>{about && <p className="text-sm text-muted">{about}</p>}</div>
+      <div className="grid content-start gap-1.5"><h2 className="font-semibold">{title}</h2>{about && <p className="text-sm text-muted">{about}</p>}</div>
       <div className="grid max-w-xl content-start gap-4">{children}</div>
     </section>
   );

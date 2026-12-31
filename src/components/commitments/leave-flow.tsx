@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState, type SubmitEvent } from "react";
 import { leaveCommitment, sleepOnLeaving, stayWithCommitment } from "@/actions/commitments";
-import { LineMark } from "@/components/line/line";
+import { Artwork } from "@/components/artwork/artwork";
 import { Button } from "@/components/ui/button";
 import { ActionForm, RadioGroup, SubmitButton, TextArea } from "@/components/ui/form";
+import { activeFocus, seedOf } from "@/domain/artwork";
 import { LEAVE_PROMPTS, LEAVE_REASON_LABELS, LEAVE_REASONS, type LeaveReason } from "@/domain/commitment";
 
 interface Props {
-  commitment: { id: string; title: string; reason: string; originalDone: string; done: number; total: number; started: string };
+  commitment: { id: string; title: string; reason: string; originalDone: string; done: number; total: number; startedAt: string; started: string };
   idea: { id: string; title: string } | null;
   coolingOffHours: number;
 }
@@ -32,8 +33,8 @@ export function LeaveFlow({ commitment: c, idea, coolingOffHours }: Props) {
           if (reason) setReflecting(true);
         }}
       >
-        <h1 className="display text-3xl">Why are you leaving what you started?</h1>
-        <p className="text-lg text-muted">
+        <h1 className="display text-2xl">Why are you leaving what you started?</h1>
+        <p className="-mt-5 text-muted">
           {idea ? `To start “${idea.title}”, you’d first step away from ${c.title}. ` : ""}Some of these are good reasons. Pick the closest one.
         </p>
         <RadioGroup name="reason" legend="Reason" defaultValue={reason ?? undefined} onChange={(v) => setReason(v as LeaveReason)} options={LEAVE_REASONS.map((value) => ({ value, label: LEAVE_REASON_LABELS[value] }))} />
@@ -52,10 +53,10 @@ export function LeaveFlow({ commitment: c, idea, coolingOffHours }: Props) {
   );
 
   return (
-    <div className="swap grid gap-12 @4xl:grid-cols-2 @4xl:gap-16">
-      <section aria-label="What you started" className="grid grid-cols-[auto_minmax(0,1fr)] content-start gap-x-6">
-        <LineMark done={c.done} total={c.total} className="min-h-72" />
-        <div className="grid content-start gap-7">
+    <div className="swap grid gap-8 @4xl:grid-cols-2 @4xl:gap-12">
+      <section aria-label="What you started" className="self-start overflow-hidden rounded-panel border border-line bg-raised shadow-plate">
+        <Artwork seed={seedOf(c.startedAt)} focus={activeFocus(c.done / Math.max(c.total, 1))} className="h-40" />
+        <div className="grid content-start gap-6 p-5 sm:p-7">
           <div>
             <h1 ref={heading} tabIndex={-1} className="display text-2xl break-words outline-none">{c.title}</h1>
             <p className="mt-2 text-muted">{c.done} of {c.total} milestones done since {c.started}.</p>
@@ -67,7 +68,7 @@ export function LeaveFlow({ commitment: c, idea, coolingOffHours }: Props) {
       </section>
 
       <div className="grid content-start gap-8">
-        <p className="text-xl leading-relaxed">{LEAVE_PROMPTS[reason]}</p>
+        <p className="text-lg">{LEAVE_PROMPTS[reason]}</p>
         <div className="flex flex-wrap items-start gap-3">
           <ActionForm action={stayWithCommitment} className="grid gap-2">{hidden}<SubmitButton pendingLabel="One moment">Stay with {c.title.length > 20 ? "it" : c.title}</SubmitButton></ActionForm>
           {coolingOffHours > 0 && (
@@ -92,8 +93,8 @@ export function LeaveFlow({ commitment: c, idea, coolingOffHours }: Props) {
 function Quote({ term, text }: { term: string; text: string }) {
   return (
     <div className="grid gap-1">
-      <p className="text-muted">{term}</p>
-      <p className="text-lg whitespace-pre-line break-words">{text}</p>
+      <p className="text-sm text-muted">{term}</p>
+      <p className=" whitespace-pre-line break-words">{text}</p>
     </div>
   );
 }

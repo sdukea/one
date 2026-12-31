@@ -32,7 +32,7 @@ export async function saveSettings(_: ActionState, form: FormData): Promise<Acti
 }
 
 export async function setTheme(theme: "dark" | "light") {
-  (await cookies()).set("one_theme", theme === "light" ? "light" : "dark", {
+  (await cookies()).set("one_theme", theme === "dark" ? "dark" : "light", {
     maxAge: 31_536_000, sameSite: "lax", path: "/", httpOnly: true, secure: process.env.NODE_ENV === "production",
   });
 }

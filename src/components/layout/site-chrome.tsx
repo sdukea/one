@@ -1,27 +1,49 @@
 import Link from "next/link";
-import { Wordmark } from "@/components/line/line";
+import { Artwork } from "@/components/artwork/artwork";
+import { SAMPLE } from "@/components/artwork/sample";
 import { ButtonLink } from "@/components/ui/button";
+import { Wordmark } from "./wordmark";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 bg-ground/92 backdrop-blur-md">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
-      <Link href="/" aria-label="ONE, front page"><Wordmark /></Link>
-      <nav aria-label="Account" className="flex items-center gap-1">
-        <ButtonLink href="/login" prefetch={false} variant="quiet" size="sm">Log in</ButtonLink>
-        <ButtonLink href="/signup" prefetch={false} variant="secondary" size="sm">Sign up</ButtonLink>
-      </nav>
+    <header className="sticky top-0 z-30 border-b border-line bg-ground/94 backdrop-blur-md">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-3 sm:px-8">
+        <Link href="/" aria-label="ONE, front page"><Wordmark /></Link>
+        <nav aria-label="Site" className="flex items-center gap-1">
+          <ButtonLink href="/#how" variant="quiet" size="sm" className="max-md:hidden">How it works</ButtonLink>
+          <ButtonLink href="/#questions" variant="quiet" size="sm" className="max-md:hidden">Questions</ButtonLink>
+          <ButtonLink href="/login" prefetch={false} variant="quiet" size="sm">Log in</ButtonLink>
+          <ButtonLink href="/signup" prefetch={false} size="sm">Sign up</ButtonLink>
+        </nav>
       </div>
     </header>
   );
 }
 
+const COLUMNS = [
+  { title: "Product", links: [{ href: "/#how", label: "How it works" }, { href: "/#picture", label: "The picture" }, { href: "/#questions", label: "Questions" }] },
+  { title: "Your account", links: [{ href: "/signup", label: "Sign up" }, { href: "/login", label: "Log in" }] },
+  { title: "Open", links: [{ href: "/privacy", label: "Privacy" }, { href: "https://github.com/sdukea/one", label: "Source code" }] },
+];
+
 export function SiteFooter() {
   return (
-    <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-10 text-sm text-muted sm:px-8">
-      <p className="mr-auto">ONE. For people who build software and would like to finish some.</p>
-      <Link href="/privacy" className="text-link py-1">Privacy</Link>
-      <a href="https://github.com/sdukea/one" className="text-link py-1">Source</a>
+    <footer className="relative border-t border-line">
+      <div className="mx-auto grid w-full max-w-6xl gap-x-8 gap-y-10 px-5 pt-14 pb-10 sm:grid-cols-[minmax(0,1.6fr)_repeat(3,minmax(0,1fr))] sm:px-8 sm:pt-16">
+        <div className="grid content-start gap-3">
+          <Wordmark className="text-xl" />
+          <p className="max-w-60 text-muted">For people who build software and would like to finish some.</p>
+        </div>
+        {COLUMNS.map((c) => (
+          <nav key={c.title} aria-label={c.title} className="grid content-start gap-2.5">
+            <h2 className="font-semibold">{c.title}</h2>
+            <ul className="grid gap-1">
+              {c.links.map((l) => <li key={l.href}><Link href={l.href} prefetch={false} className="inline-block py-1 text-muted underline-offset-4 transition-colors hover:text-ink hover:underline">{l.label}</Link></li>)}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <Artwork seed={SAMPLE.seed} focus={1} cell={3} className="h-56 mask-[linear-gradient(transparent,black_45%)] sm:h-88" />
     </footer>
   );
 }

@@ -3,7 +3,7 @@ import { JetBrains_Mono, Mona_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 
-const mona = Mona_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--font-mona", display: "swap" });
+const mona = Mona_Sans({ subsets: ["latin"], variable: "--font-mona", display: "swap" });
 const code = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap", preload: false });
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: "ONE", type: "website" },
 };
 
-export const viewport: Viewport = { themeColor: "#13211d" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

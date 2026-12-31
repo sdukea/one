@@ -12,7 +12,7 @@ export async function signUp(page: Page, account = newAccount(), path = "/signup
   return account;
 }
 
-export async function commit(page: Page, { name, title = "Parcel tracker", milestones = ["Schema", "API"] }: { name?: string; title?: string; milestones?: string[] } = {}) {
+export async function commit(page: Page, { name, title = "Parcel tracker", milestones = ["Schema", "API"], nextStep = "Write the first migration" }: { name?: string; title?: string; milestones?: string[]; nextStep?: string } = {}) {
   if (name) await page.getByLabel("What should we call you?").fill(name);
   await page.getByLabel("Project name").fill(title);
   await page.getByRole("button", { name: "Continue" }).click();
@@ -22,7 +22,7 @@ export async function commit(page: Page, { name, title = "Parcel tracker", miles
   await page.getByRole("button", { name: "In 1 month" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   for (const [i, m] of milestones.entries()) await page.getByLabel(`Milestone ${i + 1}`, { exact: true }).fill(m);
-  await page.getByLabel("What’s the very next thing you’ll do?").fill("Write the first migration");
+  await page.getByLabel("What’s the very next thing you’ll do?").fill(nextStep);
   await page.getByRole("button", { name: "Make this my commitment" }).click();
   await expect(page).toHaveURL(/\/today/);
 }

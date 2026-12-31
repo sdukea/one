@@ -23,7 +23,7 @@ export function CaptureIdea() {
 
   return (
     <>
-      <Button variant="secondary" size="sm" onClick={() => setOpen(true)} aria-keyshortcuts="i" className="md:h-10 md:justify-start">
+      <Button variant="secondary" size="sm" onClick={() => setOpen(true)} aria-keyshortcuts="i" className="md:h-10 md:w-full md:justify-start">
         <Plus aria-hidden />
         <span><span className="hidden md:inline">Capture an </span><span className="capitalize md:normal-case">idea</span></span>
         <Kbd className="ml-auto">I</Kbd>

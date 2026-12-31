@@ -1,5 +1,5 @@
 import { ButtonLink } from "@/components/ui/button";
-import { Wordmark } from "@/components/line/line";
+import { Wordmark } from "@/components/layout/wordmark";
 
 export default function NotFound() {
   return (

@@ -1,8 +1,11 @@
-import { Globe } from "lucide-react";
+import { Calendar, Check, Flag, Globe } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Artwork } from "@/components/artwork/artwork";
 import { PageHeader } from "@/components/layout/page-header";
 import { ButtonLink } from "@/components/ui/button";
+import { Tag } from "@/components/ui/panel";
+import { seedOf } from "@/domain/artwork";
 import { calendarDate, daysBetween, formatInstant, plural } from "@/domain/dates";
 import { requireOnboarded } from "@/lib/auth/session";
 import { getDb } from "@/lib/db/server";
@@ -17,8 +20,8 @@ export default async function ShippedPage() {
     return (
       <>
         <PageHeader title="Nothing shipped yet">The first one is the hardest. When you finish a project, it stays here for good.</PageHeader>
-        <div className="grid min-h-72 max-w-2xl content-end justify-items-start gap-5 rounded-panel border border-dashed border-line-strong p-6 sm:p-9">
-          <p className="max-w-sm text-lg text-muted">This space is for your first one. It’s the only thing in ONE that turns gold.</p>
+        <div className="grid min-h-72 content-center justify-items-start gap-5 rounded-panel border border-dashed border-line-strong p-6 sm:p-12">
+          <p className="max-w-md text-lg text-muted">Every project has a picture that sharpens as you go. This is where the finished ones hang, in full colour.</p>
           <ButtonLink href="/today">Back to work</ButtonLink>
         </div>
       </>
@@ -31,15 +34,19 @@ export default async function ShippedPage() {
         {shipments.map((s) => {
           const days = Math.max(1, daysBetween(calendarDate(s.started_at, profile.timezone), calendarDate(s.shipped_at, profile.timezone)));
           return (
-            <li key={s.id} className="group relative grid min-h-64 content-between gap-10 overflow-hidden rounded-panel bg-brass p-6 text-on-brass transition-transform duration-200 ease-settle focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-ink hover:-translate-y-1 sm:p-7 @3xl:first:nth-last-[odd]:col-span-2">
-              <div className="flex items-start justify-between gap-6 text-sm font-medium">
-                <p>{formatInstant(s.shipped_at, profile.timezone)}</p>
-                {s.is_public && <p className="inline-flex items-center gap-1.5"><Globe aria-hidden className="size-4" />Public</p>}
-              </div>
-              <div className="grid gap-3">
-                <h2 className="display text-2xl break-words"><Link href={`/shipped/${s.id}`} className="outline-none after:absolute after:inset-0">{s.title}</Link></h2>
-                <p className="line-clamp-2 max-w-xl">{s.accomplished}</p>
-                <p className="text-sm">{plural(days, "day")}, {plural(s.milestones_total, "milestone")}</p>
+            <li key={s.id} className="group relative overflow-hidden rounded-panel border border-line bg-raised shadow-plate transition-[border-color] duration-150 focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-ink hover:border-line-strong @3xl:first:nth-last-[odd]:col-span-2">
+              <Artwork seed={seedOf(s.started_at)} focus={1} className="h-44 @3xl:group-first:h-56" />
+              <div className="grid gap-4 p-5 sm:p-6">
+                <div className="grid gap-1">
+                  <h2 className="text-lg font-semibold break-words"><Link href={`/shipped/${s.id}`} className="outline-none after:absolute after:inset-0">{s.title}</Link></h2>
+                  <p className="line-clamp-2 max-w-2xl text-muted">{s.accomplished}</p>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <Tag icon={<Flag aria-hidden />}>{formatInstant(s.shipped_at, profile.timezone)}</Tag>
+                  <Tag icon={<Calendar aria-hidden />}>{plural(days, "day")}</Tag>
+                  <Tag icon={<Check aria-hidden />}>{plural(s.milestones_total, "milestone")}</Tag>
+                  {s.is_public && <Tag icon={<Globe aria-hidden />}>Public</Tag>}
+                </div>
               </div>
             </li>
           );

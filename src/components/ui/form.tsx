@@ -149,7 +149,7 @@ export function CheckField({ name, label, hint, className, ...input }: FieldProp
   const f = useField(name, hint);
   return (
     <div className={cn("grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3", className)}>
-      <input type="checkbox" {...input} {...f.aria} className="choice tick mt-0.75 size-5 rounded-[5px]" />
+      <input type="checkbox" {...input} {...f.aria} className="choice tick mt-0.75 size-5 rounded-[6px]" />
       <label htmlFor={f.id} className="font-medium">{label}</label>
       {hint && <p id={`${f.id}-hint`} className="col-start-2 text-sm text-muted">{hint}</p>}
     </div>
@@ -172,13 +172,13 @@ export function RadioGroup({ name, legend, options, defaultValue, onChange, colu
         {options.map((o) => (
           <label
             key={o.value}
-            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-control border border-line bg-raised px-3.5 py-2 transition-colors duration-150 hover:border-line-strong hover:bg-lift has-checked:border-ink has-checked:bg-lift has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-control border border-line bg-raised px-3.5 py-2 transition-colors duration-150 hover:border-line-strong has-checked:border-ink has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
           >
             <input
               type="radio" name={name} value={o.value} required defaultChecked={o.value === defaultValue}
               onChange={onChange && (() => onChange(o.value))}
               data-invalid={f.error ? true : undefined}
-              className="choice h-5 w-2.5 rounded-[3px] focus-visible:outline-none"
+              className="choice size-4.5 rounded-full checked:shadow-[inset_0_0_0_0.3rem_var(--ink)] focus-visible:outline-none"
             />
             {o.label}
           </label>

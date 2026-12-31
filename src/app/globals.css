@@ -3,52 +3,53 @@
 /*
  * ONE design tokens.
  *
- * The rule behind the palette: colour is earned. The whole interface is pine and bone.
- * Brass appears in one place only, on work that is finished. When a project ships, the
- * screen turns brass. Do not use it for buttons, links, warnings or decoration.
+ * The rule behind the palette: the interface is white, grey and ink, and every bit of
+ * colour comes from the project's own picture. An unfinished project is pale and coarse;
+ * full colour is what shipping looks like. Don't add colour for decoration.
  */
 :root,
-[data-theme="dark"] {
-  color-scheme: dark;
-  --ground: #13211d;
-  --raised: #192a25;
-  --lift: #22372f;
-  --edge: rgb(230 237 231 / 0.09);
-  --press: rgb(4 10 8 / 0.55);
-  --sunk: #0f1a17;
-  --line: #2d423a;
-  --line-strong: #5f7a6e;
-  --ink: #e6ede7;
-  --muted: #9db2a7;
-  --action: #e6ede7;
-  --on-action: #13211d;
-  --brass: #e3be62;
-  --brass-ink: #e3be62;
-  --on-brass: #1f1a08;
-  --danger: #f0a08c;
-  --shadow: 0 24px 60px -20px rgb(4 10 8 / 0.7);
-}
-
 [data-theme="light"] {
   color-scheme: light;
-  --ground: #edf2ec;
-  --raised: #f9fbf7;
+  --ground: #ffffff;
+  --raised: #ffffff;
   --lift: #ffffff;
-  --edge: rgb(255 255 255 / 0.9);
-  --press: rgb(20 36 31 / 0.16);
-  --sunk: #e1e8df;
-  --line: #c5d1c6;
-  --line-strong: #6e8478;
-  --ink: #14241f;
-  --muted: #4a6055;
-  --action: #14241f;
-  --on-action: #f9fbf7;
-  --brass: #d3a43c;
-  --brass-ink: #70500a;
-  --on-brass: #1f1a08;
-  --danger: #a13a22;
-  --shadow: 0 24px 60px -24px rgb(20 36 31 / 0.35);
+  --sunk: #f5f5f4;
+  --line: #e7e7e5;
+  --line-strong: #8a8a86;
+  --ink: #181818;
+  --muted: #61615d;
+  --action: #181818;
+  --on-action: #ffffff;
+  --accent: #181818;
+  --on-accent: #ffffff;
+  --danger: #b3261e;
+  --press: rgb(24 24 24 / 0.07);
+  --shadow: 0 24px 60px -20px rgb(24 24 24 / 0.28);
 }
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #181818;
+  --raised: #1f1f1f;
+  --lift: #2a2a2a;
+  --sunk: #121212;
+  --line: #333332;
+  --line-strong: #7b7b78;
+  --ink: #f2f2f0;
+  --muted: #a8a8a4;
+  --action: #f2f2f0;
+  --on-action: #181818;
+  --accent: #f2f2f0;
+  --on-accent: #181818;
+  --danger: #f2a199;
+  --press: rgb(0 0 0 / 0.35);
+  --shadow: 0 24px 60px -20px rgb(0 0 0 / 0.7);
+}
+
+/* Inside a project, the accent is that project's. Dark screens need a lighter step of it. */
+[data-project] { --accent: var(--project); }
+[data-theme="dark"] [data-project] { --accent: color-mix(in oklab, var(--project), white 42%); }
+[data-theme="dark"] .artwork { filter: brightness(0.84); }
 
 @theme inline {
   --color-*: initial;
@@ -62,9 +63,8 @@
   --color-muted: var(--muted);
   --color-action: var(--action);
   --color-on-action: var(--on-action);
-  --color-brass: var(--brass);
-  --color-brass-ink: var(--brass-ink);
-  --color-on-brass: var(--on-brass);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
   --color-transparent: transparent;
   --color-current: currentColor;
@@ -81,23 +81,21 @@
   --text-lg--line-height: 1.5;
   --text-xl: 1.5rem;
   --text-xl--line-height: 1.3;
-  --text-2xl: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem);
-  --text-2xl--line-height: 1.15;
-  --text-3xl: clamp(2.125rem, 1.5rem + 2.6vw, 3.5rem);
-  --text-3xl--line-height: 1.06;
-  --text-hero: clamp(2.75rem, 1.2rem + 6.6vw, 6.75rem);
-  --text-hero--line-height: 0.96;
+  --text-2xl: clamp(1.5rem, 1.4rem + 0.45vw, 1.75rem);
+  --text-2xl--line-height: 1.2;
+  --text-3xl: clamp(1.75rem, 1.5rem + 1.1vw, 2.375rem);
+  --text-3xl--line-height: 1.14;
+  --text-hero: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  --text-hero--line-height: 1.02;
 
   --radius-*: initial;
-  --radius-control: 7px;
-  --radius-panel: 14px;
+  --radius-control: 10px;
+  --radius-panel: 20px;
 
   --shadow-*: initial;
   --shadow-float: var(--shadow);
-  /* A key: lit along the top edge, resting on the surface. Pressing removes the gap. */
-  --shadow-key: inset 0 1px 0 var(--edge), 0 1px 0 var(--press), 0 2px 5px -1px var(--press);
-  --shadow-key-down: inset 0 1px 2px var(--press);
-  --shadow-plate: inset 0 1px 0 var(--edge), 0 18px 40px -30px var(--press);
+  --shadow-key: 0 1px 2px var(--press);
+  --shadow-plate: 0 1px 3px var(--press);
 
   --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
@@ -134,18 +132,17 @@
   summary::-webkit-details-marker { display: none; }
 }
 
-/* Display type: the same family, stretched. Width is the personality, not weight. */
+/* Headlines: the same family, a little heavier and tighter. */
 @utility display {
-  font-stretch: 122%;
-  font-weight: 560;
-  letter-spacing: -0.03em;
+  font-weight: 580;
+  letter-spacing: -0.032em;
 }
 
 @utility control {
   width: 100%;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-control);
-  background-color: var(--sunk);
+  background-color: var(--raised);
   color: var(--ink);
   padding: 0.625rem 0.75rem;
   font-size: 1rem;
@@ -161,17 +158,17 @@
 @utility control-select {
   appearance: none;
   padding-right: 2.25rem;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237d958a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238a8a86' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.8rem center;
 }
 
-/* Choices are segments of the line: outlined until chosen, then filled. */
+/* Checkboxes and radios: outlined until chosen, then filled. */
 @utility choice {
   appearance: none;
   flex: none;
   border: 1.5px solid var(--line-strong);
-  background: var(--sunk);
+  background: var(--raised);
   box-shadow: inset 0 0 0 0 var(--ink);
   transition: box-shadow 200ms var(--ease-settle), border-color 140ms;
   &:hover { border-color: var(--ink); }
@@ -216,33 +213,13 @@
 
   /* Content that replaces other content in answer to a click. */
   .swap { animation: swap 260ms var(--ease-settle); }
-  .grow-x { transform-origin: left; animation: flood 700ms var(--ease-settle) both; }
   .grow-y { transform-origin: bottom; animation: rise 700ms var(--ease-settle) both; }
 
   dialog[open] { animation: dialog-in 200ms var(--ease-settle); }
   dialog[open]::backdrop { animation: fade-in 200ms; }
-
-  /* Landing page: each section is a segment of one long line, filled once you've read it.
-     Where scroll timelines aren't supported the line stays an outline. */
-  .read-section { view-timeline: --section block; }
-  .read-fill { transform-origin: top; transform: scaleY(0); }
-  @supports (animation-timeline: view()) {
-    .read-fill {
-      animation: rise linear both;
-      animation-timeline: --section;
-      animation-range: cover 40% exit-crossing 55%;
-    }
-    .read-section:last-of-type .read-fill { animation-range: entry 10% entry 90%; }
-  }
-
-  /* Shipping: the one orchestrated moment in the product. */
-  .shipped-bar { transform-origin: bottom; animation: rise 900ms var(--ease-settle) both; }
-  .shipped-flood { transform-origin: left; animation: flood 700ms 750ms var(--ease-settle) both; }
-  .shipped-copy { animation: fade-in 500ms 1200ms both; }
 }
 
 @keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes flood { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes pending { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
@@ -255,5 +232,4 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .read-fill { animation: none; transform: scaleY(0); }
 }

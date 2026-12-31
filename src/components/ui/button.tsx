@@ -4,24 +4,22 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * Buttons are keys: they rest on the surface, lift on hover and go down when pressed.
+ * Pills, so a button never looks like a field or a card.
  * One `primary` per view. If a screen seems to need two, one of them is `secondary`.
  */
 const button = cva(
-  "btn relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-control font-medium whitespace-nowrap select-none transition-[background-color,border-color,color,box-shadow,translate,scale] duration-150 ease-settle active:translate-y-px active:scale-[0.985] active:duration-50 disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "btn relative isolate inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-full font-medium whitespace-nowrap select-none transition-[background-color,border-color,color,box-shadow,translate,scale] duration-150 ease-settle active:translate-y-px active:scale-[0.985] active:duration-50 disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary: "bg-action font-semibold text-on-action shadow-key hover:bg-[color-mix(in_oklab,var(--action),var(--ground)_12%)] active:shadow-key-down",
-        secondary: "border border-line bg-lift text-ink shadow-key hover:border-line-strong hover:bg-[color-mix(in_oklab,var(--lift),var(--ink)_6%)] active:shadow-key-down",
-        quiet: "text-muted hover:bg-lift hover:text-ink",
+        primary: "bg-action text-on-action shadow-key hover:bg-[color-mix(in_oklab,var(--action),var(--ground)_18%)]",
+        secondary: "border border-line bg-lift text-ink shadow-key hover:border-line-strong hover:bg-[color-mix(in_oklab,var(--lift),var(--ink)_4%)]",
+        quiet: "text-muted hover:bg-[color-mix(in_oklab,var(--ground),var(--ink)_6%)] hover:text-ink",
         danger: "border border-danger/60 text-danger hover:border-danger hover:bg-danger hover:text-ground",
-        /** Only for the act of shipping, and on the brass screen that follows. */
-        ship: "bg-brass font-semibold text-on-brass shadow-key hover:bg-[color-mix(in_oklab,var(--brass),white_16%)] active:shadow-key-down",
-        onBrass: "bg-on-brass font-semibold text-brass hover:bg-[color-mix(in_oklab,var(--on-brass),var(--brass)_14%)]",
-        onBrassQuiet: "border border-on-brass/50 text-on-brass hover:border-on-brass hover:bg-on-brass/8",
+        /** Only for the act of shipping: the project's own colour. */
+        ship: "bg-accent text-on-accent shadow-key hover:bg-[color-mix(in_oklab,var(--accent),var(--ink)_18%)]",
       },
-      size: { sm: "h-9 px-3.5 text-sm", md: "h-11 px-5 text-base", lg: "h-13 px-7 text-lg", icon: "size-11 sm:size-9" },
+      size: { sm: "h-9 px-4 text-sm", md: "h-10.5 px-5 text-[0.9375rem]", lg: "h-12 px-6.5 text-base", icon: "size-11 sm:size-9" },
     },
     defaultVariants: { variant: "primary", size: "md" },
   },

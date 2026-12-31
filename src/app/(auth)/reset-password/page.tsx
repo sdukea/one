@@ -9,7 +9,7 @@ export default async function ResetPasswordPage() {
   await requireUser();
   return (
     <>
-      <h1 className="display text-3xl">Choose a new password</h1>
+      <h1 className="display text-2xl">Choose a new password</h1>
       <ActionForm action={setNewPassword} className="grid gap-5">
         <TextField name="password" label="New password" type="password" autoComplete="new-password" hint="At least 10 characters." minLength={10} maxLength={72} required />
         <div><SubmitButton pendingLabel="Saving" className="w-full">Save password</SubmitButton></div>

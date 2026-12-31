@@ -12,7 +12,7 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
   return (
     <>
       <div className="grid gap-3">
-        <h1 className="display text-3xl">{name ? "Good choice." : "Make your commitment"}</h1>
+        <h1 className="display text-2xl">{name ? "Good choice." : "Make your commitment"}</h1>
         <p className="text-lg text-muted">{name ? <>Create an account and we’ll start with <span className="text-ink">{name}</span>.</> : "Create an account, then choose the project you’re going to finish."}</p>
       </div>
       <ActionForm action={signUp} className="grid gap-5">

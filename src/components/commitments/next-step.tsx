@@ -4,7 +4,6 @@ import { useState } from "react";
 import { checkIn } from "@/actions/commitments";
 import { Button, Kbd } from "@/components/ui/button";
 import { ActionForm, SubmitButton, TextArea, TextField } from "@/components/ui/form";
-import { Panel } from "@/components/ui/panel";
 import { cn } from "@/lib/cn";
 import { useShortcut } from "@/lib/client/shortcuts";
 
@@ -19,10 +18,10 @@ export function NextStep({ commitmentId, nextStep, milestone }: { commitmentId: 
   useShortcut("c", () => setMode("checkin"), viewing);
 
   return (
-    <Panel aria-labelledby="next-heading" className="grid content-between gap-10 sm:p-9 @3xl:min-h-88">
-      <div className="grid gap-4">
-        <h2 id="next-heading" className="text-muted">Do this next</h2>
-        <p key={nextStep} className={cn("display text-3xl break-words", nextStep !== initial && "swap")}>{nextStep || milestone || "Decide the next small thing"}</p>
+    <section aria-labelledby="next-heading" className="grid content-between gap-8 p-5 sm:p-8 @3xl:min-h-84">
+      <div className="grid gap-2.5">
+        <h2 id="next-heading" className="text-sm text-muted">Do this next</h2>
+        <p key={nextStep} className={cn("display text-2xl break-words", nextStep !== initial && "swap")}>{nextStep || milestone || "Decide the next small thing"}</p>
         {milestone && nextStep && nextStep !== milestone && <p className="text-muted">Current milestone: {milestone}</p>}
       </div>
 
@@ -46,7 +45,7 @@ export function NextStep({ commitmentId, nextStep, milestone }: { commitmentId: 
         <ActionForm key="checkin" action={checkIn} onSuccess={close} onKeyDown={(e) => e.key === "Escape" && close()} className="swap grid gap-5 border-t border-line pt-6">
           <input type="hidden" name="commitmentId" value={commitmentId} />
           <p className="text-muted">Fill in whatever is useful. One line is plenty.</p>
-          <div className="grid gap-5 @3xl:grid-cols-2">
+          <div className="grid gap-5 @5xl:grid-cols-2">
             <TextArea name="workedOn" label="What did you work on?" rows={2} maxLength={1000} autoFocus />
             <TextArea name="accomplished" label="What got finished?" optional rows={2} maxLength={1000} />
             <TextField name="nextStep" label="What’s next?" optional maxLength={200} autoComplete="off" />
@@ -55,6 +54,6 @@ export function NextStep({ commitmentId, nextStep, milestone }: { commitmentId: 
           <div className="flex gap-2"><SubmitButton pendingLabel="Saving">Save check-in</SubmitButton><Button variant="quiet" onClick={close}>Cancel</Button></div>
         </ActionForm>
       )}
-    </Panel>
+    </section>
   );
 }

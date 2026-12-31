@@ -1,10 +1,13 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
+import { Calendar, ChevronDown, Link as LinkIcon } from "lucide-react";
 import { startTransition, useState } from "react";
 import { deleteIdea, editIdea, setIdeaArchived } from "@/actions/ideas";
+import { Artwork } from "@/components/artwork/artwork";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ActionForm, SelectField, SubmitButton, TextArea, TextField } from "@/components/ui/form";
+import { Tag } from "@/components/ui/panel";
+import { seedOf } from "@/domain/artwork";
 import { IDEA_CATEGORIES, IDEA_CATEGORY_LABELS } from "@/domain/commitment";
 import type { ActionState } from "@/lib/action-state";
 import { cn } from "@/lib/cn";
@@ -23,17 +26,27 @@ export function IdeaItem({ idea, captured, hasActive }: { idea: Idea; captured: 
     });
 
   return (
-    <li className="border-b border-line">
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="group -mx-3 grid w-[calc(100%+1.5rem)] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-1 rounded-control px-3 py-4 text-left transition-colors duration-150 hover:bg-raised sm:grid-cols-[minmax(0,1fr)_auto_auto]">
-        <span className="min-w-0">
-          <span className="text-lg break-words">{idea.title}</span>
-          {!open && idea.description && <span className="mt-0.5 block truncate text-muted">{idea.description}</span>}
+    <li className={cn("overflow-hidden rounded-panel border border-line bg-raised shadow-plate transition-[border-color] duration-150 hover:border-line-strong", open && "col-span-full")}>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={cn("grid w-full grid-rows-[auto_1fr] rounded-panel text-left -outline-offset-2", !open && "h-full")}>
+        {/* An idea is a few pale pixels. It only gets a real picture by becoming the one. */}
+        <Artwork seed={seedOf(idea.id)} focus={0} className="h-20" />
+        <span className="grid content-between gap-4 p-4 sm:p-5">
+          <span className="min-w-0">
+            <span className="flex items-start justify-between gap-3">
+              <span className="min-w-0 leading-snug font-medium break-words">{idea.title}</span>
+              <ChevronDown aria-hidden className={cn("mt-0.5 size-4.5 shrink-0 text-muted transition-transform duration-200 ease-settle", open && "rotate-180")} />
+            </span>
+            {!open && idea.description && <span className="mt-1 line-clamp-2 text-sm text-muted">{idea.description}</span>}
+          </span>
+          <span className="flex flex-wrap gap-1.5">
+            {idea.category !== "other" && <Tag>{IDEA_CATEGORY_LABELS[idea.category]}</Tag>}
+            <Tag icon={<Calendar aria-hidden />}>{captured}</Tag>
+            {idea.links.length > 0 && <Tag icon={<LinkIcon aria-hidden />}>{idea.links.length}</Tag>}
+          </span>
         </span>
-        <span className="order-3 text-sm text-muted sm:order-none">{idea.category !== "other" && `${IDEA_CATEGORY_LABELS[idea.category]}, `}{captured}</span>
-        <ChevronDown aria-hidden className={cn("size-4.5 text-muted transition-transform duration-200 ease-settle", open && "rotate-180")} />
       </button>
       {open && (
-        <div className="swap grid max-w-2xl gap-6 pt-2 pb-8">
+        <div className="swap grid max-w-2xl gap-6 px-4 pt-1 pb-6 sm:px-5">
           <ActionForm action={editIdea} className="grid gap-4">
             <input type="hidden" name="id" value={idea.id} />
             <TextField name="title" label="Idea" defaultValue={idea.title} maxLength={120} required />

@@ -41,6 +41,9 @@ While checking a sentence in SECURITY.md against the library, it turned out `@su
 ### 10. The idea dialog focused Close
 "Press I, type, press Enter" is a promise on the front page, but opening the dialog put focus on its Close button. The test used `fill()`, which focuses the field itself and hid the problem. It now types with the keyboard, as a person would.
 
+### 11. Today told people to do something they had done
+When somebody skipped the optional next step, the first milestone’s name was copied into it. Completing that milestone left the copy behind, and Today kept asking for it. A screenshot showed “Do this next: Schema and migrations” beside a ticked “Schema and migrations”. The copy is gone, and `openNextStep()` hides it on projects that already have one. Every test had typed a next step, so none had taken the path most people would.
+
 ## Debugging habits worth copying
 
 - Read the first failure, not the last. Seventeen failures had one cause.

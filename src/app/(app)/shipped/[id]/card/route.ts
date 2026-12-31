@@ -16,6 +16,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
     title: s.title,
     builder: profile?.display_name ?? "",
     milestones: s.milestones_total,
+    startedAt: s.started_at,
     shippedAt: s.shipped_at,
     description: s.show_description ? s.description : null,
     link: s.show_links ? (s.deployment_url ?? s.repository_url) : null,
