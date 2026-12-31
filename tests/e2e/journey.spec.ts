@@ -219,15 +219,11 @@ test("without a next step, Today follows the milestones", async ({ page }) => {
   await expect(next).not.toContainText("Schema");
 });
 
-test("scenery moves, comes into focus with the scroll, and stops when asked @mobile", async ({ page }) => {
+test("scenery moves, and stops when asked @mobile", async ({ page }) => {
   await page.goto("/");
-  const footer = page.getByRole("contentinfo").locator("canvas");
-  const picture = () => footer.evaluate((c: HTMLCanvasElement) => c.toDataURL());
-  const rows = () => footer.evaluate((c: HTMLCanvasElement) => c.height);
-  await footer.evaluate((c) => window.scrollTo(0, c.getBoundingClientRect().top + scrollY - innerHeight + 120));
-  await expect.poll(rows).toBeLessThan(40);
+  const picture = () => page.getByRole("contentinfo").locator("canvas").evaluate((c: HTMLCanvasElement) => c.toDataURL());
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await expect.poll(rows).toBeGreaterThan(80);
+  await page.waitForTimeout(1500);
   const before = await picture();
   await expect.poll(picture).not.toBe(before);
 

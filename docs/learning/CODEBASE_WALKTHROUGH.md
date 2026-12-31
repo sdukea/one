@@ -59,7 +59,8 @@ Folders in parentheses group routes without changing the URL.
 ## Interface
 
 - `domain/artwork.ts`: draws a project’s picture from the moment it started. Pure, so the browser and the share images can’t disagree.
-- `components/artwork/artwork.tsx`: puts that picture on a canvas and sharpens it when `focus` changes. Also moves it: see `motion`, `reactive` and `scrub`.
+- `components/artwork/artwork.tsx`: puts that picture on a canvas and raises its hills when `focus` changes. Also moves it: see `motion`, `reactive` and `scrub`.
+- `components/artwork/painter.ts`: the same drawing on the graphics card, one context shared by every picture. Must stay in step with `domain/artwork.ts`.
 - `lib/client/motion.ts`: whether anything may move at all.
 - `lib/png.ts`: the same picture as a PNG, for share images.
 - `components/artwork/finish-track.tsx`: work against time on one bar.
@@ -83,7 +84,7 @@ There is no state library. Data lives on the server; URL parameters hold search 
 ## Follow a click: completing a milestone
 
 1. **Click.** The button in `MilestoneList` calls `run()`, which starts a transition.
-2. **Guess.** `update({ type: "toggle", … })` goes through `apply()`. The box fills and the picture sharpens a step once the server confirms; the box doesn’t wait for the network.
+2. **Guess.** `update({ type: "toggle", … })` goes through `apply()`. The box fills and a hill rises once the server confirms; the box doesn’t wait for the network.
 3. **Request.** `toggleMilestone(id, true)` in `src/actions/commitments.ts` runs on the server. The browser sent a POST.
 4. **Authenticate.** `proxy.ts` has refreshed the cookie. `runAction()` calls `getUser()`, which verifies the token.
 5. **Validate.** Zod checks that `id` is a UUID and `done` a boolean. TypeScript can't: the caller could be anyone.

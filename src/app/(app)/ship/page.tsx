@@ -38,7 +38,7 @@ export default async function ShipPage() {
         <ul className="grid gap-3 p-6">
           {c.milestones.map((m) => <li key={m.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 leading-snug"><Check aria-hidden className="mt-0.5 size-4 text-accent" /><span className="break-words">{m.title}</span></li>)}
         </ul>
-        <p className="border-t border-line px-6 py-4 text-sm text-muted">Shipping brings the picture into full colour.</p>
+        <p className="border-t border-line px-6 py-4 text-sm text-muted">Every hill is up. Shipping brings the sun.</p>
       </aside>
     </div>
   );

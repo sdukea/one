@@ -21,7 +21,7 @@ export default async function ShippedPage() {
       <>
         <PageHeader title="Nothing shipped yet">The first one is the hardest. When you finish a project, it stays here for good.</PageHeader>
         <div className="grid min-h-72 content-center justify-items-start gap-5 rounded-panel border border-dashed border-line-strong p-6 sm:p-12">
-          <p className="max-w-md text-lg text-muted">Every project has a picture that sharpens as you go. This is where the finished ones hang, in full colour.</p>
+          <p className="max-w-md text-lg text-muted">Every project grows its own place. These are the ones where the sun came up.</p>
           <ButtonLink href="/today">Back to work</ButtonLink>
         </div>
       </>

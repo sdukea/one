@@ -68,7 +68,7 @@ The default email links return through `/auth/callback` and must be opened in th
 
 ## 5. Smoke test
 
-- [ ] `/` loads, and ticking the sample’s milestones sharpens the picture behind it
+- [ ] `/` loads, and ticking the sample’s milestones raises the hills behind it
 - [ ] Sign up with a real address and receive the email
 - [ ] Onboard, complete a milestone, reload: it is still complete
 - [ ] Press `I` and save an idea
