@@ -16,7 +16,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const message = typeof error === "string" ? ERRORS[error] : undefined;
   return (
     <>
-      <h1 className="display text-3xl">Welcome back</h1>
+      <h1 className="display text-2xl">Welcome back</h1>
       {message && <p role="alert" className="text-danger">{message}</p>}
       <ActionForm action={signIn} className="grid gap-5">
         <input type="hidden" name="next" value={safeNext(next)} />

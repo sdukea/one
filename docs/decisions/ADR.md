@@ -90,13 +90,15 @@
 **Trade-offs.** A combobox or menu would be the moment to add Radix.
 **Consequences.** `components/ui` is five small files.
 
-## 10. Brass is earned
+## 10. Colour is earned
 
-**Context.** Interfaces spread accent colour until it means nothing.
-**Problem.** How to make finishing feel different.
-**Decision.** One accent, used for completed work and the act of shipping. Primary buttons are bone.
-**Trade-offs.** Less visual pull on calls to action.
-**Consequences.** When a project ships and the screen turns brass, people have never seen that before.
+**Context.** Interfaces spread accent colour until it means nothing. The first version used one gold accent for finished work, but looked flat beside products people use every day.
+**Problem.** How to make the product vivid and still make finishing feel different.
+**Alternatives.** Keep gold only; stock illustrations; images people upload.
+**Decision.** The interface is white, grey and ink. All colour comes from a picture generated for each project. It starts as a few pale pixels, sharpens with each milestone, and reaches full colour only when the project ships.
+**Rationale.** The picture is the progress, so it isn’t decoration. Drawing it from the start time needs no storage, no upload and no new column, and the public page already has that value.
+**Trade-offs.** People can’t choose their picture. Drawing needs JavaScript; without it there is a plain gradient. Pictures are hidden from screen readers, so the same progress must always be written in words.
+**Consequences.** Text never sits on a picture, which keeps contrast predictable. Changing `drawArtwork` changes the picture of every project people have already finished, so treat it as a stored format.
 
 ## 11. Metrics from facts
 

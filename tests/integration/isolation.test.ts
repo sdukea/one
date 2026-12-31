@@ -104,13 +104,15 @@ describe("privileges on your own rows", () => {
 
 describe("public cards", () => {
   it("stay private until published, then reveal only what was chosen", async () => {
-    const { data: row } = await ada.db.from("shipping_records").select("public_slug").eq("id", shipmentId).single();
+    const { data: row } = await ada.db.from("shipping_records").select("public_slug, started_at").eq("id", shipmentId).single();
     const read = async () => (await anonymous().rpc("get_public_shipment", { p_slug: row!.public_slug })).data;
     expect(await read()).toEqual([]);
 
     await ada.db.from("shipping_records").update({ is_public: true }).eq("id", shipmentId);
     const [card] = (await read())!;
     expect(card).toMatchObject({ title: "Parcel tracker", description: null, deployment_url: null, repository_url: null });
+    // The picture is drawn from this value, so both pages must get it in the same form.
+    expect(card!.started_at).toBe(row!.started_at);
     expect(Object.keys(card!)).not.toContain("learned");
 
     await ada.db.from("shipping_records").update({ show_links: true, show_description: true }).eq("id", shipmentId);

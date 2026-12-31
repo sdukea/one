@@ -13,7 +13,7 @@ const PARTS = [
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8">
+    <main className="mx-auto w-full max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
       <h1 className="display text-3xl">Privacy</h1>
       <div className="mt-12 grid max-w-2xl gap-10">
         {PARTS.map((s) => (

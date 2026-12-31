@@ -58,8 +58,11 @@ Folders in parentheses group routes without changing the URL.
 
 ## Interface
 
-- `components/line/line.tsx`: the Line, the one visual motif.
-- `components/line/finish-track.tsx`: work against time on one bar.
+- `domain/artwork.ts`: draws a project’s picture from the moment it started. Pure, so the browser and the share images can’t disagree.
+- `components/artwork/artwork.tsx`: puts that picture on a canvas and sharpens it when `focus` changes.
+- `lib/png.ts`: the same picture as a PNG, for share images.
+- `components/artwork/finish-track.tsx`: work against time on one bar.
+- `components/artwork/week-chart.tsx`: milestones finished per week.
 - `components/layout/active-commitment.tsx`: keeps the commitment in sight on every page. If it can't load, the page still does.
 - `components/commitments/commitment-document.tsx`: the promise, written out as the form is filled in.
 - `lib/client/shortcuts.ts`: single-key shortcuts, and the switch that turns them off.
@@ -79,7 +82,7 @@ There is no state library. Data lives on the server; URL parameters hold search 
 ## Follow a click: completing a milestone
 
 1. **Click.** The button in `MilestoneList` calls `run()`, which starts a transition.
-2. **Guess.** `update({ type: "toggle", … })` goes through `apply()`. The segment turns brass before any network traffic.
+2. **Guess.** `update({ type: "toggle", … })` goes through `apply()`. The box fills and the picture sharpens a step once the server confirms; the box doesn’t wait for the network.
 3. **Request.** `toggleMilestone(id, true)` in `src/actions/commitments.ts` runs on the server. The browser sent a POST.
 4. **Authenticate.** `proxy.ts` has refreshed the cookie. `runAction()` calls `getUser()`, which verifies the token.
 5. **Validate.** Zod checks that `id` is a UUID and `done` a boolean. TypeScript can't: the caller could be anyone.

@@ -20,7 +20,7 @@ export default async function LeavePage({ searchParams }: PageProps<"/leave">) {
   const { done, total } = getProgress(c.milestones);
   return (
     <LeaveFlow
-      commitment={{ id: c.id, title: c.title, reason: c.reason, originalDone: c.original_definition_of_done, done, total, started: formatInstant(c.started_at, profile.timezone) }}
+      commitment={{ id: c.id, title: c.title, reason: c.reason, originalDone: c.original_definition_of_done, done, total, startedAt: c.started_at, started: formatInstant(c.started_at, profile.timezone) }}
       idea={idea && { id: idea.id, title: idea.title }}
       coolingOffHours={profile.cooling_off_hours}
     />

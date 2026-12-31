@@ -11,7 +11,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const s = await getPublicShipment((await params).slug);
   if (!s) notFound();
   return renderCard({
-    title: s.title, builder: s.builder, milestones: s.milestones_total, shippedAt: s.shipped_at,
+    title: s.title, builder: s.builder, milestones: s.milestones_total, startedAt: s.started_at, shippedAt: s.shipped_at,
     description: s.description, link: s.deployment_url ?? s.repository_url,
   });
 }

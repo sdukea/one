@@ -42,7 +42,7 @@ export async function createCommitment(db: Db, input: CommitmentInput): Promise<
       p_reason: input.reason,
       p_definition_of_done: input.definitionOfDone,
       p_target_date: input.targetDate,
-      p_next_step: input.nextStep || input.milestones[0]!,
+      p_next_step: input.nextStep,
       p_milestones: input.milestones,
       p_idea_id: input.ideaId,
     }),

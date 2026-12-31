@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { activeFocus, drawArtwork, PALETTES, rowsAt, seedOf } from "@/domain/artwork";
 import { getElapsed, getPace, summariseHistory } from "@/domain/commitment";
-import { addDays, calendarDate, daysBetween, relativeDay } from "@/domain/dates";
-import { checkShippable, getProgress, moveItem } from "@/domain/progress";
+import { addDays, calendarDate, countByWeek, daysBetween, relativeDay } from "@/domain/dates";
+import { checkShippable, getProgress, moveItem, openNextStep } from "@/domain/progress";
 
 const m = (position: number, done: boolean) => ({ id: `m${position}`, title: `M${position}`, position, completed_at: done ? "2026-01-01T00:00:00Z" : null });
 
@@ -97,5 +98,47 @@ describe("summariseHistory", () => {
   it("has no completion rate until something has ended", () => {
     expect(summariseHistory([{ status: "active" }, { status: "paused" }]).completionRate).toBeNull();
     expect(summariseHistory([{ status: "shipped" }, { status: "abandoned" }, { status: "active" }])).toMatchObject({ shipped: 1, abandoned: 1, completionRate: 0.5 });
+  });
+});
+
+describe("openNextStep", () => {
+  it("hides a step that names a finished milestone, and keeps everything else", () => {
+    expect(openNextStep("M0", [m(0, true), m(1, false)])).toBe("");
+    expect(openNextStep("M1", [m(0, true), m(1, false)])).toBe("M1");
+    expect(openNextStep("Write the test", [m(0, true)])).toBe("Write the test");
+  });
+});
+
+describe("countByWeek", () => {
+  it("puts each instant in the person's own week, and ignores what falls outside", () => {
+    // 23:30 UTC on Sunday 11 January is already Monday the 12th in Kolkata.
+    const at = ["2026-01-11T23:30:00Z", "2026-01-12T10:00:00Z", "2025-12-01T10:00:00Z", "2026-02-01T10:00:00Z"];
+    expect(countByWeek(at, "UTC", "2026-01-12", 2)).toEqual([{ start: "2026-01-05", count: 1 }, { start: "2026-01-12", count: 1 }]);
+    expect(countByWeek(at, "Asia/Kolkata", "2026-01-12", 2)).toEqual([{ start: "2026-01-05", count: 0 }, { start: "2026-01-12", count: 2 }]);
+  });
+});
+
+describe("artwork", () => {
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  };
+  it("draws the same picture for the same project, and another for another", () => {
+    const [a, b] = [seedOf("2026-01-01T09:00:00.000001+00:00"), seedOf("2026-01-01T09:00:00.000002+00:00")];
+    expect(drawArtwork(a, 24, 10, 0.5)).toEqual(drawArtwork(a, 24, 10, 0.5));
+    expect(drawArtwork(a, 24, 10, 0.5)).not.toEqual(drawArtwork(b, 24, 10, 0.5));
+  });
+  it("never changes the pictures people already have", () => {
+    // If this fails, finished projects now look different. That needs a decision, not a new number.
+    expect(seedOf(drawArtwork(1932, 48, 20, 1).join())).toBe(3336948544);
+  });
+  it("sharpens with every milestone and keeps the last step for shipping", () => {
+    const rows = [0, 1, 2, 3, 4, 5].map((n) => rowsAt(activeFocus(n / 5), 120));
+    expect([...rows].sort((x, y) => x - y)).toEqual(rows);
+    expect(new Set(rows).size).toBe(6);
+    expect(rows.at(-1)).toBeLessThan(rowsAt(1, 120));
+  });
+  it("gives every palette an accent that can carry white text", () => {
+    for (const p of PALETTES) expect(1.05 / (luminance(p.accent) + 0.05), p.accent).toBeGreaterThanOrEqual(4.5);
   });
 });

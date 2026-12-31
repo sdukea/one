@@ -13,6 +13,12 @@ export async function listShipments(db: Db): Promise<Shipment[]> {
   return unwrap(await db.from("shipping_records").select("*").order("shipped_at", { ascending: false }).limit(100));
 }
 
+export async function countShipments(db: Db): Promise<number> {
+  const { count, error } = await db.from("shipping_records").select("*", { count: "exact", head: true });
+  if (error) throw error;
+  return count ?? 0;
+}
+
 export async function getShipment(db: Db, id: string): Promise<Shipment | null> {
   const { data, error } = await db.from("shipping_records").select("*").eq("id", id).maybeSingle();
   if (error) throw error;

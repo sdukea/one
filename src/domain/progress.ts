@@ -25,6 +25,15 @@ export function getProgress<M extends MilestoneLike>(milestones: readonly M[]): 
   };
 }
 
+/**
+ * The next step to show, or "" when there isn't one worth showing. A step that names a
+ * finished milestone is finished too: older projects copied the first milestone here.
+ */
+export function openNextStep(nextStep: string, milestones: readonly MilestoneLike[]): string {
+  const step = nextStep.trim();
+  return milestones.some((m) => m.completed_at !== null && m.title.trim() === step) ? "" : step;
+}
+
 export type ShipCheck =
   | { eligible: true }
   | { eligible: false; reason: "no_milestones" | "milestones_remaining" | "not_active"; remaining: number };

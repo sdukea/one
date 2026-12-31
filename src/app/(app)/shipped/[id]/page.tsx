@@ -1,11 +1,14 @@
+import { Calendar, Check, Flag } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { LineMark } from "@/components/line/line";
+import { Artwork } from "@/components/artwork/artwork";
 import { ShareSettings } from "@/components/shipping/share-settings";
 import { ButtonLink } from "@/components/ui/button";
+import { Panel, Tag } from "@/components/ui/panel";
+import { seedOf } from "@/domain/artwork";
 import { calendarDate, daysBetween, formatInstant, plural } from "@/domain/dates";
 import { requireOnboarded } from "@/lib/auth/session";
-import { cn } from "@/lib/cn";
+import { projectTheme } from "@/lib/project-theme";
 import { getDb } from "@/lib/db/server";
 import { env } from "@/lib/env";
 import { uuid } from "@/lib/validation/schemas";
@@ -27,38 +30,44 @@ export default async function ShipmentPage({ params, searchParams }: PageProps<"
     { term: "Release notes", text: s.release_notes },
   ].filter((p) => p.text);
 
+  const seed = seedOf(s.started_at);
+
   return (
-    <div className="grid gap-16">
-      <section className="relative -mx-5 -mt-6 min-h-[62vh] overflow-hidden sm:mx-0 sm:mt-0 sm:rounded-panel">
-        <div aria-hidden className={cn("absolute inset-0 bg-brass", fresh && "shipped-flood")} />
-        {fresh && <div aria-hidden className="shipped-bar absolute inset-y-0 left-0 w-3 bg-brass" />}
-        <div className={cn("relative grid min-h-[62vh] content-between gap-12 p-6 text-on-brass sm:p-12", fresh && "shipped-copy")}>
-          <p className="text-lg font-medium">{fresh ? "You finished it." : `Shipped ${formatInstant(s.shipped_at, tz)}`}</p>
-          <div className="grid gap-6">
-            <h1 className="display text-hero break-words">{s.title}</h1>
-            <p className="max-w-2xl text-xl">{plural(days, "day")}. {plural(s.milestones_total, "milestone")}. Shipped {formatInstant(s.shipped_at, tz)}.</p>
-            <div className="flex flex-wrap gap-3">
-              {s.deployment_url && <ButtonLink href={s.deployment_url} target="_blank" rel="noreferrer" variant="onBrass">See it live</ButtonLink>}
-              {s.repository_url && <ButtonLink href={s.repository_url} target="_blank" rel="noreferrer" variant="onBrassQuiet">Repository</ButtonLink>}
+    <div className="grid gap-5" {...projectTheme(seed)}>
+      <section aria-label="The project" className="overflow-hidden rounded-panel border border-line bg-raised shadow-plate">
+        <Artwork seed={seed} focus={1} from={fresh ? 0 : undefined} className="h-64 sm:h-[46vh] sm:min-h-80" />
+        <div className="flex flex-wrap items-end justify-between gap-6 p-5 sm:p-8">
+          <div className="grid gap-4">
+            <div className="grid gap-1">
+              {fresh && <p className="text-lg text-muted">You finished it.</p>}
+              <h1 className="display text-hero break-words">{s.title}</h1>
             </div>
+            <div className="flex flex-wrap gap-1.5">
+              <Tag icon={<Flag aria-hidden />}>Shipped {formatInstant(s.shipped_at, tz)}</Tag>
+              <Tag icon={<Calendar aria-hidden />}>{plural(days, "day")}</Tag>
+              <Tag icon={<Check aria-hidden />}>{plural(s.milestones_total, "milestone")}</Tag>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {s.deployment_url && <ButtonLink href={s.deployment_url} target="_blank" rel="noreferrer">See it live</ButtonLink>}
+            {s.repository_url && <ButtonLink href={s.repository_url} target="_blank" rel="noreferrer" variant="secondary">Repository</ButtonLink>}
           </div>
         </div>
       </section>
-      <div className="grid gap-14 @4xl:grid-cols-[minmax(0,1fr)_22rem] @4xl:gap-16">
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6">
-          <LineMark done={s.milestones_total} total={s.milestones_total} />
-          <dl className="grid max-w-2xl content-start gap-8">
+      <div className="grid items-start gap-5 @4xl:grid-cols-[minmax(0,1fr)_23rem]">
+        <Panel aria-label="The record">
+          <dl className="grid max-w-2xl content-start gap-7">
             {parts.map((p) => (
               <div key={p.term} className="grid gap-1">
-                <dt className="text-muted">{p.term}</dt>
-                <dd className="text-lg whitespace-pre-line break-words">{p.text}</dd>
+                <dt className="text-sm text-muted">{p.term}</dt>
+                <dd className="whitespace-pre-line break-words">{p.text}</dd>
               </div>
             ))}
           </dl>
-        </div>
-        <div className="grid content-start gap-12">
-          <ShareSettings id={s.id} isPublic={s.is_public} showDescription={s.show_description} showLinks={s.show_links} url={`${env().NEXT_PUBLIC_SITE_URL}/s/${s.public_slug}`} />
-          {fresh && <p className="text-muted">There’s room for one again. Nothing says it has to be today.</p>}
+        </Panel>
+        <div className="grid content-start gap-5">
+          <Panel aria-label="Sharing" className="sm:p-6"><ShareSettings id={s.id} isPublic={s.is_public} showDescription={s.show_description} showLinks={s.show_links} url={`${env().NEXT_PUBLIC_SITE_URL}/s/${s.public_slug}`} /></Panel>
+          {fresh && <p className="px-1 text-muted">There’s room for one again. Nothing says it has to be today.</p>}
         </div>
       </div>
     </div>

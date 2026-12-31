@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { signOut } from "@/actions/auth";
 import { CommitmentFlow } from "@/components/commitments/commitment-flow";
 import { Themed } from "@/components/layout/themed";
-import { Wordmark } from "@/components/line/line";
+import { Wordmark } from "@/components/layout/wordmark";
 import { calendarDate } from "@/domain/dates";
 import { getProfile } from "@/lib/auth/session";
 import { features } from "@/lib/env";

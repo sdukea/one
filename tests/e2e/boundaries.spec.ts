@@ -97,6 +97,7 @@ test("ideas can be searched, archived and deleted", async ({ page }) => {
   await expect(page.getByRole("button", { name: /Beta/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /Alpha/ })).toHaveCount(0);
   await page.getByRole("button", { name: /Beta/ }).click();
+  await expect(page.getByLabel("Idea", { exact: true })).toBeInViewport();
   await page.getByRole("button", { name: "Archive", exact: true }).click();
   await expect(page.getByText("Nothing matches.")).toBeVisible();
   await page.goto("/ideas?archived=1");

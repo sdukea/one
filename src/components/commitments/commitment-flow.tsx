@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, useTransition, type ReactNode, type Submit
 import { onboardWithCommitment, onboardWithoutCommitment, startCommitment } from "@/actions/commitments";
 import { draftMilestones } from "@/actions/suggest";
 import { CommitmentDocument, type DocumentParts } from "./commitment-document";
-import { Segment } from "@/components/line/line";
 import { Button } from "@/components/ui/button";
 import { ActionForm, FormMessage, SubmitButton, TextArea, TextField, useFormState } from "@/components/ui/form";
 import { TimezoneInput } from "@/components/ui/timezone-input";
@@ -83,8 +82,8 @@ export function CommitmentFlow({ id, today, onboarding, defaults, ideaId, canSug
       <ol aria-label="Steps" className="flex gap-2 @2xl:grid @2xl:content-start @2xl:gap-0">
         {STEPS.map((s, i) => (
           <li key={s.key} aria-current={i === step ? "step" : undefined} className="flex-1 @2xl:grid @2xl:grid-cols-[auto_minmax(0,1fr)] @2xl:gap-4">
-            <Segment done={false} current={i <= step} className={cn("h-2 w-full @2xl:mb-1 @2xl:h-14 @2xl:w-2.5", i < step && "bg-ink")} />
-            <span className={cn("hidden @2xl:block @2xl:pt-1", i === step ? "font-medium" : "text-muted")}>{s.label}</span>
+            <span aria-hidden className={cn("block h-1.5 w-full rounded-full transition-colors duration-300 @2xl:mb-1.5 @2xl:h-9 @2xl:w-1.5", i <= step ? "bg-ink" : "bg-line")} />
+            <span className={cn("hidden @2xl:block @2xl:pt-1.5 @2xl:text-[0.9375rem]", i === step ? "font-medium" : "text-muted")}>{s.label}</span>
           </li>
         ))}
       </ol>
@@ -155,7 +154,7 @@ export function CommitmentFlow({ id, today, onboarding, defaults, ideaId, canSug
 function Step({ index, step, title, children }: { index: number; step: number; title: string; children: ReactNode }) {
   return (
     <section data-step={index} hidden={index !== step} aria-label={title} className="swap">
-      <h1 className="display mb-8 text-3xl">{title}</h1>
+      <h1 className="display mb-7 text-2xl">{title}</h1>
       <div className="grid gap-6">{children}</div>
     </section>
   );
@@ -220,7 +219,7 @@ function Milestones({ rows, setRows, canSuggest, root }: {
       <ol ref={list} className="grid">
         {rows.map((row, i) => (
           <li key={row.key} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-stretch gap-x-3">
-            <Segment done={false} current={Boolean(row.value.trim())} className="mb-1 h-auto" />
+            <span aria-hidden className={cn("w-5 pt-2.75 text-sm", row.value.trim() ? "text-ink" : "text-muted")}>{i + 1}</span>
             <input
               name="milestones" value={row.value} maxLength={140} autoComplete="off"
               aria-label={`Milestone ${i + 1}`} aria-invalid={Boolean(error) && i === 0}

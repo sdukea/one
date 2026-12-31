@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { resumeCommitment } from "@/actions/commitments";
+import { Artwork } from "@/components/artwork/artwork";
 import { PageHeader } from "@/components/layout/page-header";
-import { LineMark } from "@/components/line/line";
 import { Figures, StatusBadge } from "@/components/ui/panel";
 import { ActionForm, SubmitButton } from "@/components/ui/form";
+import { activeFocus, seedOf } from "@/domain/artwork";
 import { LEAVE_REASON_LABELS, summariseHistory } from "@/domain/commitment";
 import { formatInstant } from "@/domain/dates";
 import { requireOnboarded } from "@/lib/auth/session";
+import { projectTheme } from "@/lib/project-theme";
 import { getDb } from "@/lib/db/server";
 import { getCommitmentHistory } from "@/services/commitments";
 
@@ -30,20 +32,21 @@ export default async function HistoryPage() {
       </PageHeader>
       {completionRate !== null && (
         <Figures
-          className="mb-4 border-t border-line py-6"
+          className="mb-8"
           items={[
             { label: "shipped", value: shipped }, { label: "left", value: abandoned }, ...(paused ? [{ label: "paused", value: paused }] : []),
             { label: "finish rate", value: `${Math.round(completionRate * 100)}%` },
           ]}
         />
       )}
-      <ul className="grid">
+      <ul className="grid gap-4">
         {rows.map((c) => (
-          <li key={c.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 border-t border-line py-7 last:border-b">
-            <LineMark done={c.milestones.filter((m) => m.completed_at).length} total={Math.max(c.milestones.length, 1)} className="min-h-24" />
-            <div className="grid content-start gap-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                <h2 className="text-xl font-semibold tracking-tight break-words">
+          <li key={c.id} {...projectTheme(seedOf(c.started_at))} className="grid overflow-hidden rounded-panel border border-line bg-raised shadow-plate @2xl:grid-cols-[13rem_minmax(0,1fr)]">
+            {/* Left where it was left: an abandoned project never comes into focus. */}
+            <Artwork seed={seedOf(c.started_at)} focus={c.status === "shipped" ? 1 : activeFocus(c.milestones.filter((m) => m.completed_at).length / Math.max(c.milestones.length, 1))} className="h-28 @2xl:h-full" />
+            <div className="grid content-start gap-4 p-5 sm:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-1">
+                <h2 className="min-w-0 text-lg font-semibold break-words">
                   {c.shipping_records[0] ? <Link href={`/shipped/${c.shipping_records[0].id}`} className="hover:underline">{c.title}</Link> : c.title}
                 </h2>
                 <StatusBadge status={c.status} />

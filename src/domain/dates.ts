@@ -53,3 +53,14 @@ export function relativeDay(instant: string, timezone: string, now: Date = new D
 export function plural(n: number, one: string, many = `${one}s`): string {
   return `${n} ${n === 1 ? one : many}`;
 }
+
+/** Counts instants per week, oldest first, for `weeks` weeks ending with the one that starts on `weekStart`. */
+export function countByWeek(instants: readonly string[], timezone: string, weekStart: string, weeks: number): { start: string; count: number }[] {
+  const first = addDays(weekStart, -7 * (weeks - 1));
+  const out = Array.from({ length: weeks }, (_, i) => ({ start: addDays(first, i * 7), count: 0 }));
+  for (const instant of instants) {
+    const week = out[Math.floor(daysBetween(first, calendarDate(instant, timezone)) / 7)];
+    if (week) week.count++;
+  }
+  return out;
+}

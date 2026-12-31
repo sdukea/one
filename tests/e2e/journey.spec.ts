@@ -207,3 +207,14 @@ test("the commitment document follows the form, and shortcuts can be turned off"
   await expect(page.getByLabel("What did you work on?")).toHaveCount(0);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("without a next step, Today follows the milestones", async ({ page }) => {
+  await signUp(page);
+  await commit(page, { name: "Ada", nextStep: "" });
+  const next = page.getByRole("region", { name: "Do this next" });
+  await expect(next).toContainText("Schema");
+  await page.getByRole("button", { name: "Complete “Schema”" }).click();
+  await expect(page.getByText("1 of 2 milestones done")).toBeVisible();
+  await expect(next).toContainText("API");
+  await expect(next).not.toContainText("Schema");
+});
