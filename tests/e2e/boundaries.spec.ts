@@ -139,8 +139,11 @@ test("settings, feedback, invitation and account deletion", async ({ page, brows
   await expect(page.getByText("don’t match")).toBeVisible();
 });
 
-test("duplicate sign-up and open redirects are refused", async ({ page, context }) => {
+test("session cookies are hidden from scripts; duplicate sign-up and open redirects are refused", async ({ page, context }) => {
   const account = await signUp(page, newAccount());
+  const session = (await context.cookies()).filter((c) => c.name.startsWith("sb-"));
+  expect(session.length).toBeGreaterThan(0);
+  expect(session.every((c) => c.httpOnly && c.sameSite === "Lax")).toBe(true);
   await context.clearCookies();
   await page.goto("/signup");
   await page.getByLabel("Email").fill(account.email);
