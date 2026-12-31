@@ -99,6 +99,7 @@
 **Rationale.** The picture is the progress, so it isn’t decoration. Drawing it from the start time needs no storage, no upload and no new column, and the public page already has that value.
 **Trade-offs.** People can’t choose their picture. Drawing needs JavaScript; without it there is a plain gradient. Pictures are hidden from screen readers, so the same progress must always be written in words.
 **Consequences.** Text never sits on a picture, which keeps contrast predictable. Changing `drawArtwork` changes the picture of every project people have already finished, so treat it as a stored format.
+**Movement.** Pictures drift, and rise towards the pointer. A project’s own picture sways and returns to itself; only scenery that belongs to nobody, like the footer, flows past. Drawing is limited to about an eighth of the main thread and stops off screen. It is off when the system asks for less motion, and every public page with moving scenery has a pause button (signed in, it is in Settings).
 
 ## 11. Metrics from facts
 

@@ -26,10 +26,10 @@ export function IdeaItem({ idea, captured, hasActive }: { idea: Idea; captured: 
     });
 
   return (
-    <li className={cn("overflow-hidden rounded-panel border border-line bg-raised shadow-plate transition-[border-color] duration-150 hover:border-line-strong", open && "col-span-full")}>
+    <li className={cn("group overflow-hidden rounded-panel border border-line bg-raised shadow-plate transition-[border-color,translate] duration-200 ease-settle hover:border-line-strong", !open && "hover:-translate-y-0.5", open && "col-span-full")}>
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={cn("grid w-full grid-rows-[auto_1fr] rounded-panel text-left -outline-offset-2", !open && "h-full")}>
         {/* An idea is a few pale pixels. It only gets a real picture by becoming the one. */}
-        <Artwork seed={seedOf(idea.id)} focus={0} className="h-20" />
+        <Artwork seed={seedOf(idea.id)} focus={0} motion="hover" className="h-20" />
         <span className="grid content-between gap-4 p-4 sm:p-5">
           <span className="min-w-0">
             <span className="flex items-start justify-between gap-3">

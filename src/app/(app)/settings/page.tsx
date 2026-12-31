@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { saveSettings } from "@/actions/account";
 import { deleteAccount, signOut } from "@/actions/auth";
 import { disconnectGitHub } from "@/actions/github";
+import { MotionToggle } from "@/components/artwork/motion-toggle";
 import { ShortcutSettings } from "@/components/settings/shortcut-settings";
 import { ThemeToggle } from "@/components/settings/theme-toggle";
 import { PageHeader } from "@/components/layout/page-header";
@@ -51,7 +52,7 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
         </ActionForm>
         </Section>
 
-        <Section title="Appearance" about="Saved on this device."><ThemeToggle theme={jar.get("one_theme")?.value === "dark" ? "dark" : "light"} /></Section>
+        <Section title="Appearance" about="Saved on this device."><ThemeToggle theme={jar.get("one_theme")?.value === "dark" ? "dark" : "light"} /><MotionToggle className="justify-self-start" /></Section>
 
         <Section title="Keyboard" about="Single keys that work when you aren’t typing. Turn them off if you use voice control."><ShortcutSettings /></Section>
 

@@ -35,7 +35,7 @@ export default async function ShipmentPage({ params, searchParams }: PageProps<"
   return (
     <div className="grid gap-5" {...projectTheme(seed)}>
       <section aria-label="The project" className="overflow-hidden rounded-panel border border-line bg-raised shadow-plate">
-        <Artwork seed={seed} focus={1} from={fresh ? 0 : undefined} className="h-64 sm:h-[46vh] sm:min-h-80" />
+        <Artwork seed={seed} focus={1} from={fresh ? 0 : undefined} motion="sway" reactive className="h-64 sm:h-[46vh] sm:min-h-80" />
         <div className="flex flex-wrap items-end justify-between gap-6 p-5 sm:p-8">
           <div className="grid gap-4">
             <div className="grid gap-1">

@@ -44,9 +44,9 @@ export default function LandingPage() {
 
       <Section id="picture" title="Every project has a picture. Finishing brings it into focus." lead="Each milestone sharpens it. There’s no percentage to type in and no streak to keep, and the only way to see the whole thing is to ship.">
         <ol className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-          {STAGES.map((s) => (
+          {STAGES.map((s, i) => (
             <li key={s.label} className="grid content-start gap-3">
-              <Artwork seed={SAMPLE.seed} focus={s.focus} className="h-48 rounded-panel" />
+              <Artwork seed={SAMPLE.seed} focus={s.focus} from={0} delay={i * 220} motion="sway" reactive className="h-48 rounded-panel" />
               <div className="px-1"><h3 className="font-semibold">{s.label}</h3><p className="text-muted">{s.text}</p></div>
             </li>
           ))}
