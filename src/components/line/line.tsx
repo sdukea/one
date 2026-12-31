@@ -44,12 +44,12 @@ export function LineList({ milestones, currentId, label = "Milestones", render }
   );
 }
 
-/** Compact vertical bar for lists and cards. */
-export function LineMark({ done, total, className }: { done: number; total: number; className?: string }) {
+/** Compact vertical bar for lists and cards. `rising` fills from the ground up, like the numeral being built. */
+export function LineMark({ done, total, rising, className }: { done: number; total: number; rising?: boolean; className?: string }) {
   return (
-    <span role="img" aria-label={`${done} of ${total} milestones done`} className={cn("flex w-2.5 flex-col gap-0.5", className)}>
+    <span role="img" aria-label={`${done} of ${total} milestones done`} className={cn("flex w-2.5 gap-0.5", rising ? "flex-col-reverse" : "flex-col", className)}>
       {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={cn("w-full flex-1 rounded-[1px] border", i < done ? "border-brass bg-brass" : "border-line-strong")} />
+        <span key={i} className={cn("w-full flex-1 rounded-[1.5px] border transition-colors duration-500", i < done ? "border-brass bg-brass" : "border-line-strong")} />
       ))}
     </span>
   );

@@ -38,6 +38,9 @@ The image renderer can't read woff2, the only format in the font package. Two we
 ### 9. Session cookies were readable by scripts
 While checking a sentence in SECURITY.md against the library, it turned out `@supabase/ssr` doesn't set `httpOnly` by default. ONE never reads the session in the browser, so it now does, with a test. Writing documentation found a bug that tests hadn't.
 
+### 10. The idea dialog focused Close
+"Press I, type, press Enter" is a promise on the front page, but opening the dialog put focus on its Close button. The test used `fill()`, which focuses the field itself and hid the problem. It now types with the keyboard, as a person would.
+
 ## Debugging habits worth copying
 
 - Read the first failure, not the last. Seventeen failures had one cause.

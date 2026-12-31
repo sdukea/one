@@ -4,6 +4,7 @@ import {
   createContext, startTransition, useActionState, useContext, useEffect, useId, useRef,
   type ComponentProps, type ReactNode, type SubmitEvent,
 } from "react";
+import { CircleAlert } from "lucide-react";
 import { idle, type ActionState } from "@/lib/action-state";
 import { cn } from "@/lib/cn";
 import { Button } from "./button";
@@ -76,7 +77,7 @@ export function FormMessage({ className }: { className?: string }) {
   return (
     <p
       role={state.status === "error" ? "alert" : "status"}
-      className={cn("text-sm", state.status === "error" ? "text-danger" : "text-muted", !show && "sr-only", className)}
+      className={cn("text-sm", state.status === "error" ? "text-danger" : "text-muted", show ? "swap" : "sr-only", className)}
     >
       {show ? state.message : ""}
     </p>
@@ -99,6 +100,10 @@ function useField(name: string, hint: unknown) {
   return { id, error, aria: { id, name, "aria-invalid": Boolean(error), "aria-describedby": describedBy || undefined } };
 }
 
+function FieldError({ id, children }: { id: string; children: ReactNode }) {
+  return <p id={id} className="swap flex items-start gap-1.5 text-sm text-danger"><CircleAlert aria-hidden className="mt-0.75 size-3.5 shrink-0" />{children}</p>;
+}
+
 function FieldFrame({ id, label, hint, optional, error, className, children }: Omit<FieldProps, "name"> & { id: string; error?: string; children: ReactNode }) {
   return (
     <div className={cn("grid content-start gap-1.5", className)}>
@@ -108,7 +113,7 @@ function FieldFrame({ id, label, hint, optional, error, className, children }: O
       </label>
       {hint && <p id={`${id}-hint`} className="text-sm text-muted">{hint}</p>}
       {children}
-      {error && <p id={`${id}-error`} className="text-sm text-danger">{error}</p>}
+      {error && <FieldError id={`${id}-error`}>{error}</FieldError>}
     </div>
   );
 }
@@ -135,7 +140,7 @@ export function SelectField({ name, label, hint, optional, className, children, 
   const f = useField(name, hint);
   return (
     <FieldFrame id={f.id} {...{ label, hint, optional, className }} error={f.error}>
-      <select {...input} {...f.aria} className="control h-11">{children}</select>
+      <select {...input} {...f.aria} className="control control-select h-11">{children}</select>
     </FieldFrame>
   );
 }
@@ -144,8 +149,8 @@ export function CheckField({ name, label, hint, className, ...input }: FieldProp
   const f = useField(name, hint);
   return (
     <div className={cn("grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3", className)}>
-      <input type="checkbox" {...input} {...f.aria} className="mt-1 size-4.5 accent-(--ink)" />
-      <label htmlFor={f.id}>{label}</label>
+      <input type="checkbox" {...input} {...f.aria} className="choice tick mt-0.75 size-5 rounded-[5px]" />
+      <label htmlFor={f.id} className="font-medium">{label}</label>
       {hint && <p id={`${f.id}-hint`} className="col-start-2 text-sm text-muted">{hint}</p>}
     </div>
   );
@@ -167,19 +172,19 @@ export function RadioGroup({ name, legend, options, defaultValue, onChange, colu
         {options.map((o) => (
           <label
             key={o.value}
-            className="flex min-h-11 cursor-pointer items-center gap-3 rounded-control border border-line px-3 py-2 transition-colors hover:border-line-strong has-checked:border-ink has-checked:bg-raised has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
+            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-control border border-line bg-raised px-3.5 py-2 transition-colors duration-150 hover:border-line-strong hover:bg-lift has-checked:border-ink has-checked:bg-lift has-checked:font-medium has-focus-visible:outline-2 has-focus-visible:outline-offset-2"
           >
             <input
               type="radio" name={name} value={o.value} required defaultChecked={o.value === defaultValue}
               onChange={onChange && (() => onChange(o.value))}
               data-invalid={f.error ? true : undefined}
-              className="size-4 accent-(--ink) focus-visible:outline-none"
+              className="choice h-5 w-2.5 rounded-[3px] focus-visible:outline-none"
             />
             {o.label}
           </label>
         ))}
       </div>
-      {f.error && <p id={`${f.id}-error`} className="text-sm text-danger">{f.error}</p>}
+      {f.error && <FieldError id={`${f.id}-error`}>{f.error}</FieldError>}
     </fieldset>
   );
 }
@@ -187,7 +192,7 @@ export function RadioGroup({ name, legend, options, defaultValue, onChange, colu
 export function SubmitButton({ children, pendingLabel, ...props }: ComponentProps<typeof Button> & { pendingLabel?: string }) {
   const { pending } = useFormState();
   return (
-    <Button type="submit" aria-disabled={pending || undefined} {...props} className={cn(pending && "opacity-60", props.className)}>
+    <Button type="submit" aria-disabled={pending || undefined} data-pending={pending || undefined} {...props}>
       {pending && pendingLabel ? pendingLabel : children}
     </Button>
   );

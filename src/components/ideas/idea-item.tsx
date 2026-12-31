@@ -1,12 +1,13 @@
 "use client";
 
-import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { startTransition, useState } from "react";
 import { deleteIdea, editIdea, setIdeaArchived } from "@/actions/ideas";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { ActionForm, SelectField, SubmitButton, TextArea, TextField } from "@/components/ui/form";
 import { IDEA_CATEGORIES, IDEA_CATEGORY_LABELS } from "@/domain/commitment";
 import type { ActionState } from "@/lib/action-state";
+import { cn } from "@/lib/cn";
 import type { Idea } from "@/services/ideas";
 
 export function IdeaItem({ idea, captured, hasActive }: { idea: Idea; captured: string; hasActive: boolean }) {
@@ -23,15 +24,16 @@ export function IdeaItem({ idea, captured, hasActive }: { idea: Idea; captured: 
 
   return (
     <li className="border-b border-line">
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="grid w-full gap-1 py-4 text-left sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:gap-6">
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="group -mx-3 grid w-[calc(100%+1.5rem)] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-1 rounded-control px-3 py-4 text-left transition-colors duration-150 hover:bg-raised sm:grid-cols-[minmax(0,1fr)_auto_auto]">
         <span className="min-w-0">
           <span className="text-lg break-words">{idea.title}</span>
           {!open && idea.description && <span className="mt-0.5 block truncate text-muted">{idea.description}</span>}
         </span>
-        <span className="text-sm text-muted">{idea.category !== "other" && `${IDEA_CATEGORY_LABELS[idea.category]}, `}{captured}</span>
+        <span className="order-3 text-sm text-muted sm:order-none">{idea.category !== "other" && `${IDEA_CATEGORY_LABELS[idea.category]}, `}{captured}</span>
+        <ChevronDown aria-hidden className={cn("size-4.5 text-muted transition-transform duration-200 ease-settle", open && "rotate-180")} />
       </button>
       {open && (
-        <div className="grid max-w-2xl gap-6 pb-8">
+        <div className="swap grid max-w-2xl gap-6 pt-2 pb-8">
           <ActionForm action={editIdea} className="grid gap-4">
             <input type="hidden" name="id" value={idea.id} />
             <TextField name="title" label="Idea" defaultValue={idea.title} maxLength={120} required />
@@ -47,7 +49,7 @@ export function IdeaItem({ idea, captured, hasActive }: { idea: Idea; captured: 
             <ul className="grid gap-1 text-sm">{idea.links.map((l) => <li key={l}><a href={l} target="_blank" rel="noreferrer" className="text-link break-all">{l}</a></li>)}</ul>
           )}
           <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
-            {!archived && <Link href={hasActive ? `/leave?idea=${idea.id}` : `/commit?idea=${idea.id}`} className="text-link mr-auto py-2">{hasActive ? "Start this instead of my current project" : "Commit to this"}</Link>}
+            {!archived && <ButtonLink href={hasActive ? `/leave?idea=${idea.id}` : `/commit?idea=${idea.id}`} size="sm" variant={hasActive ? "secondary" : "primary"} className="mr-auto">{hasActive ? "Start this instead of my current project" : "Commit to this"}</ButtonLink>}
             <Button variant="quiet" size="sm" onClick={() => run(() => setIdeaArchived(idea.id, !archived))}>{archived ? "Move back to ideas" : "Archive"}</Button>
             {confirming ? (
               <>

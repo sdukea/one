@@ -22,7 +22,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <input type="hidden" name="next" value={safeNext(next)} />
         <TextField name="email" label="Email" type="email" autoComplete="email" required />
         <TextField name="password" label="Password" type="password" autoComplete="current-password" maxLength={72} required />
-        <div><SubmitButton pendingLabel="Logging in" className="w-full">Log in</SubmitButton></div>
+        <div><SubmitButton size="lg" pendingLabel="Logging in" className="w-full">Log in</SubmitButton></div>
       </ActionForm>
       <GitHubLogin />
       <div className="flex flex-wrap gap-x-6 gap-y-1 text-muted">

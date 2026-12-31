@@ -19,8 +19,8 @@ interface Props { commitment: Commitment; userId: string; timezone: string }
 /** Streams in after the page: GitHub being slow must never hold up the project itself. */
 export function Repository(props: Props) {
   return (
-    <section aria-labelledby="repo" className="grid gap-4">
-      <h2 id="repo" className="font-semibold">Repository</h2>
+    <section aria-labelledby="repo" className="grid gap-4 border-t border-line pt-8">
+      <h2 id="repo" className="text-lg font-semibold">Repository</h2>
       <Suspense fallback={<p className="text-muted">Asking GitHub</p>}>
         {props.commitment.repo_full_name ? <Linked {...props} fullName={props.commitment.repo_full_name} /> : <Unlinked {...props} />}
       </Suspense>

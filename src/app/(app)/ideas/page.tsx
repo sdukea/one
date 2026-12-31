@@ -24,13 +24,13 @@ export default async function IdeasPage({ searchParams }: PageProps<"/ideas">) {
   const filtered = Boolean(q || category);
 
   return (
-    <div className="max-w-4xl">
+    <div className="max-w-5xl">
       <PageHeader title={archived ? "Archived ideas" : "Ideas"}>
         {archived ? "Out of the way, but not gone." : "Write it down so you can stop thinking about it. Nothing here needs doing."}
       </PageHeader>
 
       {!archived && (
-        <ActionForm action={captureIdea} resetOnSuccess className="mb-12 grid gap-2">
+        <ActionForm action={captureIdea} resetOnSuccess className="mb-12 grid gap-2 rounded-panel border border-line bg-raised p-5 shadow-plate sm:p-6">
           <div className="flex items-end gap-2">
             <TextField name="title" label="New idea" maxLength={120} autoComplete="off" required className="flex-1" />
             <SubmitButton className="h-[2.875rem]" pendingLabel="Saving">Save idea</SubmitButton>
@@ -41,7 +41,7 @@ export default async function IdeasPage({ searchParams }: PageProps<"/ideas">) {
       <form role="search" className="flex flex-wrap items-center gap-2">
         {archived && <input type="hidden" name="archived" value="1" />}
         <input type="search" name="q" defaultValue={q} aria-label="Search ideas" placeholder="Search" maxLength={80} className="control h-9 w-auto min-w-40 flex-1 py-1 text-base" />
-        <select name="category" defaultValue={category ?? ""} aria-label="Category" className="control h-9 w-auto py-1">
+        <select name="category" defaultValue={category ?? ""} aria-label="Category" className="control control-select h-9 w-auto py-1">
           <option value="">All categories</option>
           {IDEA_CATEGORIES.map((c) => <option key={c} value={c}>{IDEA_CATEGORY_LABELS[c]}</option>)}
         </select>
@@ -54,7 +54,7 @@ export default async function IdeasPage({ searchParams }: PageProps<"/ideas">) {
           {filtered ? <>Nothing matches. <Link href="/ideas" className="text-link">Clear the search</Link></> : archived ? "Nothing archived." : "No ideas waiting. When one interrupts you, press I on any page, type it, and carry on."}
         </p>
       ) : (
-        <ul className="mt-4">{ideas.map((i) => <IdeaItem key={i.id} idea={i} captured={relativeDay(i.created_at, profile.timezone)} hasActive={active !== null} />)}</ul>
+        <ul className="mt-6 border-t border-line">{ideas.map((i) => <IdeaItem key={i.id} idea={i} captured={relativeDay(i.created_at, profile.timezone)} hasActive={active !== null} />)}</ul>
       )}
     </div>
   );

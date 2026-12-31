@@ -11,7 +11,11 @@ export function Dialog({ open, onClose, title, children }: { open: boolean; onCl
 
   useEffect(() => {
     const dialog = ref.current;
-    if (open && !dialog?.open) dialog?.showModal();
+    if (open && dialog && !dialog.open) {
+      dialog.showModal();
+      // The browser focuses the first button, which is Close. People came here to type.
+      dialog.querySelector<HTMLElement>("input:not([type=hidden]), select, textarea")?.focus();
+    }
     if (!open && dialog?.open) dialog.close();
   }, [open]);
 

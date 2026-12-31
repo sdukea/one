@@ -19,7 +19,7 @@ export default async function SignUpPage({ searchParams }: PageProps<"/signup">)
         <input type="hidden" name="project" value={name} />
         <TextField name="email" label="Email" type="email" autoComplete="email" required />
         <TextField name="password" label="Password" type="password" autoComplete="new-password" hint="At least 10 characters." minLength={10} maxLength={72} required />
-        <div><SubmitButton pendingLabel="Creating account" className="w-full">Create account</SubmitButton></div>
+        <div><SubmitButton size="lg" pendingLabel="Creating account" className="w-full">Create account</SubmitButton></div>
       </ActionForm>
       <GitHubLogin />
       <p className="text-muted">Already have an account? <Link href="/login" className="text-link">Log in</Link></p>

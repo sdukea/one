@@ -155,6 +155,10 @@ test("session cookies are hidden from scripts; duplicate sign-up and open redire
 });
 
 test("repeated wrong passwords are slowed down", async ({ page }) => {
+  // The limit counts in fixed 15-minute windows. Don't start just before one ends.
+  test.setTimeout(60_000);
+  const windowLeft = 900 - ((Date.now() / 1000) % 900);
+  if (windowLeft < 20) await page.waitForTimeout(windowLeft * 1000 + 250);
   await page.goto("/login");
   await page.getByLabel("Email").fill(newAccount().email);
   await page.getByLabel("Password").fill("wrong password");

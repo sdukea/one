@@ -5,6 +5,7 @@ import { EditCommitment } from "@/components/commitments/edit-commitment";
 import { MilestoneList } from "@/components/commitments/milestone-list";
 import { Repository } from "@/components/commitments/repository";
 import { ButtonLink } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/panel";
 import { formatDay, formatInstant, relativeDay } from "@/domain/dates";
 import { checkShippable } from "@/domain/progress";
 import { requireOnboarded } from "@/lib/auth/session";
@@ -29,33 +30,34 @@ export default async function ProjectPage() {
   ];
 
   return (
-    <div className="grid gap-14 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-20">
+    <div className="grid gap-14 @4xl:grid-cols-[minmax(0,1fr)_22rem] @5xl:gap-x-16">
       <div className="grid content-start gap-12">
         <header className="grid justify-items-start gap-4">
+          <StatusBadge status="active" />
           <h1 className="display text-3xl break-words">{c.title}</h1>
           {c.description && <p className="max-w-xl text-lg text-muted">{c.description}</p>}
           <p className="text-muted">Started {formatInstant(c.started_at, tz)}. Shipping {formatDay(c.target_date)}.</p>
           <EditCommitment commitment={c} />
         </header>
-        <dl className="grid max-w-xl gap-7">
+        <dl className="grid border-b border-line">
           {facts.map((f) => (
-            <div key={f.term} className="grid gap-1">
+            <div key={f.term} className="grid gap-x-8 gap-y-1 border-t border-line py-5 @xl:grid-cols-[10rem_minmax(0,1fr)]">
               <dt className="text-muted">{f.term}</dt>
-              <dd className="text-lg whitespace-pre-line break-words">{f.text}</dd>
+              <dd className="text-lg leading-snug whitespace-pre-line break-words">{f.text}</dd>
             </div>
           ))}
         </dl>
-        <section aria-labelledby="notes" className="grid max-w-xl gap-5">
-          <h2 id="notes" className="font-semibold">Check-ins</h2>
+        <section aria-labelledby="notes" className="grid gap-5">
+          <h2 id="notes" className="text-lg font-semibold">Check-ins</h2>
           {entries.length === 0 ? <p className="text-muted">None yet. Add one from Today whenever something moves.</p> : (
-            <ul className="grid gap-6">
+            <ul className="grid">
               {entries.map((e) => (
-                <li key={e.id} className="grid gap-1 break-words">
-                  <p className="text-sm text-muted">{relativeDay(e.created_at, tz)}</p>
-                  {e.worked_on && <p className="whitespace-pre-line">{e.worked_on}</p>}
+                <li key={e.id} className="grid gap-x-8 gap-y-1 border-t border-line py-4 break-words @xl:grid-cols-[10rem_minmax(0,1fr)]">
+                  <p className="text-muted">{relativeDay(e.created_at, tz)}</p>
+                  <div className="grid gap-1.5">{e.worked_on && <p className="whitespace-pre-line">{e.worked_on}</p>}
                   {e.accomplished && <p className="whitespace-pre-line"><span className="text-muted">Finished: </span>{e.accomplished}</p>}
                   {e.blocker && <p><span className="text-muted">In the way: </span>{e.blocker}</p>}
-                  {e.next_step && <p><span className="text-muted">Next: </span>{e.next_step}</p>}
+                  {e.next_step && <p><span className="text-muted">Next: </span>{e.next_step}</p>}</div>
                 </li>
               ))}
             </ul>
@@ -64,7 +66,7 @@ export default async function ProjectPage() {
       </div>
       <aside className="grid content-start gap-12">
         <MilestoneList commitmentId={c.id} milestones={c.milestones} editable />
-        {ready && <ButtonLink href="/ship" variant="ship">Ship it</ButtonLink>}
+        {ready && <ButtonLink href="/ship" variant="ship" size="lg">Ship it</ButtonLink>}
         <Repository commitment={c} userId={profile.id} timezone={tz} />
         <p className="text-muted">Something changed? <Link href="/leave" className="text-link">Pause or leave this project</Link></p>
       </aside>
