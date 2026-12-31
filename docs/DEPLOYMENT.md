@@ -18,14 +18,14 @@ npx supabase link --project-ref YOUR_PROJECT_REF
 3. Apply the migrations.
 
 ```bash
-npx supabase db push
+npx supabase db push --remote
 ```
 
 Don't run `supabase config push`: `supabase/config.jsonc` holds local values.
 
 ## 2. Vercel
 
-Import `sdukea/one` at [vercel.com/new](https://vercel.com/new). The framework is detected. Before deploying, add these for Production:
+Import `sdukea/one` at [vercel.com/new](https://vercel.com/new). `vercel.json` sets the framework and runs functions in Stockholm (`arn1`), next to the database: change `regions` if your Supabase project is elsewhere. Before deploying, add these for Production:
 
 | Variable | Value |
 |---|---|

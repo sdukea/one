@@ -142,7 +142,7 @@ See [SCALABILITY.md](SCALABILITY.md). Every per-person query is an index lookup 
 flowchart LR
   PR[Pull request] --> CI[GitHub Actions<br/>types, lint, unit, integration, e2e]
   CI --> M[main] --> V[Vercel build] --> L[Production]
-  MIG[supabase db push] --> DB[(Hosted Supabase)]
+  MIG[supabase db push --remote] --> DB[(Hosted Supabase)]
 ```
 
 Migrations are applied by hand before the deploy that needs them. See [DEPLOYMENT.md](../DEPLOYMENT.md).
