@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Artwork } from "@/components/artwork/artwork";
+import { MotionToggle } from "@/components/artwork/motion-toggle";
 import { SAMPLE } from "@/components/artwork/sample";
 import { ButtonLink } from "@/components/ui/button";
 import { Wordmark } from "./wordmark";
@@ -38,12 +39,15 @@ export function SiteFooter() {
           <nav key={c.title} aria-label={c.title} className="grid content-start gap-2.5">
             <h2 className="font-semibold">{c.title}</h2>
             <ul className="grid gap-1">
-              {c.links.map((l) => <li key={l.href}><Link href={l.href} prefetch={false} className="inline-block py-1 text-muted underline-offset-4 transition-colors hover:text-ink hover:underline">{l.label}</Link></li>)}
+              {c.links.map((l) => <li key={l.href}><Link href={l.href} prefetch={false} className="inline-block py-1 text-muted underline-offset-4 transition-[color,translate] duration-200 ease-settle hover:translate-x-1 hover:text-ink hover:underline">{l.label}</Link></li>)}
             </ul>
           </nav>
         ))}
       </div>
-      <Artwork seed={SAMPLE.seed} focus={1} cell={3} className="h-56 mask-[linear-gradient(transparent,black_45%)] sm:h-88" />
+      <div className="relative">
+        <Artwork seed={SAMPLE.seed} focus={1} cell={3} motion="flow" reactive scrub className="h-72 mask-[linear-gradient(transparent,black_42%)] sm:h-[62vh] sm:max-h-160" />
+        <MotionToggle className="absolute! right-5 bottom-5 sm:right-8" />
+      </div>
     </footer>
   );
 }

@@ -30,7 +30,7 @@ export function Demo({ children }: { children: ReactNode }) {
   const shipped = done === TOTAL;
   return (
     <section aria-label="Introduction" className="relative isolate px-3 py-6 sm:px-10 sm:py-14 lg:px-16" {...projectTheme(SAMPLE.seed)}>
-      <Artwork seed={SAMPLE.seed} focus={shipped ? 1 : activeFocus(done / TOTAL)} cell={3} className="absolute! inset-0 -z-10" />
+      <Artwork seed={SAMPLE.seed} focus={shipped ? 1 : activeFocus(done / TOTAL)} from={0} cell={3} motion="sway" reactive className="absolute! inset-0 -z-10" />
       <div className="mx-auto max-w-6xl rounded-panel bg-ground px-4 pt-14 pb-4 shadow-float sm:px-8 sm:pt-20 sm:pb-8">
         {children}
         <figure className="mt-12 sm:mt-16">
@@ -70,7 +70,7 @@ export function Demo({ children }: { children: ReactNode }) {
             </div>
             {shipped && (
               <div className="swap absolute inset-0 grid grid-rows-[minmax(0,1fr)_auto] bg-ground">
-                <Artwork seed={SAMPLE.seed} focus={1} from={0} />
+                <Artwork seed={SAMPLE.seed} focus={1} from={0} motion="sway" />
                 <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:px-8 sm:py-6">
                   <div><p role="status" className="text-muted">You finished it.</p><p className="display text-2xl">{SAMPLE.title}</p></div>
                   <Button variant="secondary" size="sm" onClick={() => setDone(2)}><RotateCcw aria-hidden />Start the sample again</Button>

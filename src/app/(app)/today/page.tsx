@@ -61,7 +61,7 @@ export default async function TodayPage() {
       {commitment.leave_considered_at && <SleptOn commitment={commitment} hours={profile.cooling_off_hours} />}
 
       <div className="grid overflow-hidden rounded-panel border border-line bg-raised shadow-plate @3xl:grid-cols-2">
-        <Artwork seed={seed} focus={activeFocus(ratio)} className="h-52 @3xl:h-auto" />
+        <Artwork seed={seed} focus={activeFocus(ratio)} motion="sway" reactive className="h-52 @3xl:h-auto" />
         {ready ? (
           <section aria-labelledby="ready" className="grid content-between justify-items-start gap-8 p-5 sm:p-8 @3xl:min-h-84">
             <div className="grid gap-2.5">

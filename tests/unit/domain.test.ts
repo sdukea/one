@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeFocus, drawArtwork, PALETTES, rowsAt, seedOf } from "@/domain/artwork";
+import { activeFocus, drawArtwork, flow, PALETTES, rowsAt, seedOf, sway } from "@/domain/artwork";
 import { getElapsed, getPace, summariseHistory } from "@/domain/commitment";
 import { addDays, calendarDate, countByWeek, daysBetween, relativeDay } from "@/domain/dates";
 import { checkShippable, getProgress, moveItem, openNextStep } from "@/domain/progress";
@@ -137,6 +137,15 @@ describe("artwork", () => {
     expect([...rows].sort((x, y) => x - y)).toEqual(rows);
     expect(new Set(rows).size).toBe(6);
     expect(rows.at(-1)).toBeLessThan(rowsAt(1, 120));
+  });
+  it("moves away from the still picture and starts exactly on it", () => {
+    const still = drawArtwork(1932, 48, 20, 1);
+    const at = (shift: number[], amount = 0) => drawArtwork(1932, 48, 20, 1, { shift, swell: { x: 0.5, amount } });
+    expect(at(sway(0))).toEqual(still);
+    expect(at(flow(0))).toEqual(still);
+    expect(at(sway(3))).not.toEqual(still);
+    expect(at(flow(3))).not.toEqual(still);
+    expect(at(sway(0), 0.1)).not.toEqual(still);
   });
   it("gives every palette an accent that can carry white text", () => {
     for (const p of PALETTES) expect(1.05 / (luminance(p.accent) + 0.05), p.accent).toBeGreaterThanOrEqual(4.5);

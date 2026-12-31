@@ -62,8 +62,25 @@ export function rowsAt(focus: number, finest: number, coarsest = 7): number {
   return Math.max(2, Math.round(coarsest * (top / coarsest) ** clamp(focus)));
 }
 
+/** How far the land has moved from the still picture. Leave it out and you get the still. */
+export interface Movement {
+  /** Radians each ridge has travelled, far to near. */
+  shift: readonly number[];
+  /** Ground lifted around a point: `x` from 0 to 1 across the picture, `amount` in picture heights. */
+  swell: { x: number; amount: number };
+}
+
+const RIDGES = 5;
+
+/** Drifting out and back, so a project's own picture always returns to itself. */
+export const sway = (seconds: number): number[] =>
+  Array.from({ length: RIDGES }, (_, i) => Math.sin(seconds * (0.42 + i * 0.05)) * (0.28 + i * 0.13));
+
+/** Passing by without end, nearest ground fastest. For scenery that isn't anybody's project. */
+export const flow = (seconds: number): number[] => Array.from({ length: RIDGES }, (_, i) => seconds * (0.05 + i * 0.045));
+
 /** RGBA pixels, row by row. */
-export function drawArtwork(seed: number, cols: number, rows: number, focus: number): Uint8ClampedArray<ArrayBuffer> {
+export function drawArtwork(seed: number, cols: number, rows: number, focus: number, movement?: Movement): Uint8ClampedArray<ArrayBuffer> {
   const next = random(seed);
   const palette = paletteOf(seed);
   const sky = palette.sky.map(rgb) as unknown as readonly [RGB, RGB, RGB];
@@ -84,8 +101,10 @@ export function drawArtwork(seed: number, cols: number, rows: number, focus: num
     // Horizontal distance is measured in picture heights, so a wide crop shows more hills, not stretched ones.
     const u = (x + 0.5) / rows;
     const across = (x + 0.5) / cols;
+    const lift = movement?.swell.amount ? movement.swell.amount * Math.exp(-((((across - movement.swell.x) * cols) / rows / 0.6) ** 2)) : 0;
     ridges.forEach((r, i) => {
-      heights[i] = r.base + (across - 0.5) * r.tilt + r.waves.reduce((sum, w) => sum + Math.sin(u * w.f * 2.4 + w.p) * w.a, 0);
+      const moved = movement?.shift[i] ?? 0;
+      heights[i] = r.base + (across - 0.5) * r.tilt + r.waves.reduce((sum, w) => sum + Math.sin(u * w.f * 2.4 + w.p + moved) * w.a, 0) - lift * (0.4 + i * 0.15);
     });
     for (let y = 0; y < rows; y++) {
       const v = (y + 0.5) / rows;
@@ -101,10 +120,11 @@ export function drawArtwork(seed: number, cols: number, rows: number, focus: num
       } else {
         const r = ridges[hit]!;
         const depth = v - heights[hit]!;
-        const k = smooth(clamp(across + Math.sin(u * 1.7 + r.phase) * 0.22 + depth * 0.5));
+        const phase = r.phase + (movement?.shift[hit] ?? 0);
+        const k = smooth(clamp(across + Math.sin(u * 1.7 + phase) * 0.22 + depth * 0.5));
         c0 = r.left[0] + (r.right[0] - r.left[0]) * k; c1 = r.left[1] + (r.right[1] - r.left[1]) * k; c2 = r.left[2] + (r.right[2] - r.left[2]) * k;
         // Folds that follow the ridge, a lit edge, and shade gathering below.
-        const fold = Math.sin(depth * r.bands * 6 + Math.sin(u * 2.1 + r.phase) * 1.8) * 0.09;
+        const fold = Math.sin(depth * r.bands * 6 + Math.sin(u * 2.1 + phase) * 1.8) * 0.09;
         const light = Math.exp(-depth * 16) * 0.3 + fold - clamp(depth * 0.55, 0, 0.3);
         const to = light > 0 ? 255 : 10;
         const m = Math.abs(light);

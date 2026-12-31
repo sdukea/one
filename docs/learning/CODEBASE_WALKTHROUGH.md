@@ -59,7 +59,8 @@ Folders in parentheses group routes without changing the URL.
 ## Interface
 
 - `domain/artwork.ts`: draws a project’s picture from the moment it started. Pure, so the browser and the share images can’t disagree.
-- `components/artwork/artwork.tsx`: puts that picture on a canvas and sharpens it when `focus` changes.
+- `components/artwork/artwork.tsx`: puts that picture on a canvas and sharpens it when `focus` changes. Also moves it: see `motion`, `reactive` and `scrub`.
+- `lib/client/motion.ts`: whether anything may move at all.
 - `lib/png.ts`: the same picture as a PNG, for share images.
 - `components/artwork/finish-track.tsx`: work against time on one bar.
 - `components/artwork/week-chart.tsx`: milestones finished per week.
