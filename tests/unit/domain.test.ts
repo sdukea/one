@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeFocus, drawArtwork, flow, HILLS, PALETTES, raisedAt, sceneOf, seedOf, sway } from "@/domain/artwork";
+import { activeFocus, drawArtwork, flow, HILLS, levelled, PALETTES, raisedAt, sceneOf, seedOf, sway } from "@/domain/artwork";
 import { getElapsed, getPace, summariseHistory } from "@/domain/commitment";
 import { addDays, calendarDate, countByWeek, daysBetween, relativeDay } from "@/domain/dates";
 import { checkShippable, getProgress, moveItem, openNextStep } from "@/domain/progress";
@@ -154,5 +154,20 @@ describe("artwork", () => {
   });
   it("gives every palette an accent that can carry white text", () => {
     for (const p of PALETTES) expect(1.05 / (luminance(p.accent) + 0.05), p.accent).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("a levelled landscape", () => {
+  it("meets both sides at one height and never rises above the horizon", () => {
+    for (const seed of [1308, 7, 99_991]) for (const wide of [0.8, 1.6, 2.8]) {
+      const hills = levelled(sceneOf(seed).hills, wide, 0.25);
+      const skyline = (x: number) => Math.min(...hills.map((h) => h.base + (x - 0.5) * h.tilt - h.waves.reduce((sum, w) => sum + Math.sin(x * wide * w.f * 2.4 + w.p) * w.a, 0)));
+      expect(skyline(0)).toBeCloseTo(skyline(1), 6);
+      for (let x = 0; x <= 1; x += 0.01) expect(skyline(x)).toBeGreaterThan(0.245);
+    }
+  });
+  it("leaves every other picture as it was", () => {
+    const { hills } = sceneOf(1308);
+    expect(levelled(hills, 1.6)).toBe(hills);
   });
 });

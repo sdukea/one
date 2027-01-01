@@ -4,12 +4,13 @@ import { MotionToggle } from "@/components/artwork/motion-toggle";
 import { FOOTER_SEED } from "@/components/artwork/sample";
 import { ButtonLink } from "@/components/ui/button";
 import { paletteOf } from "@/domain/artwork";
+import { TuckAway } from "./tuck-away";
 import { Wordmark } from "./wordmark";
 
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-30 h-19 px-3 pt-3 sm:px-8">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 rounded-full border border-line bg-ground pr-2.5 pl-6 shadow-plate">
+    <TuckAway className="pointer-events-none sticky top-0 z-30 h-19 px-3 pt-3 sm:px-8">
+      <div className="mx-auto pointer-events-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 rounded-full border border-line bg-ground pr-2.5 pl-6 shadow-plate">
         <Link href="/" aria-label="ONE, front page"><Wordmark /></Link>
         <nav aria-label="Site" className="flex items-center gap-1">
           <ButtonLink href="/#how" variant="quiet" size="sm" className="max-md:hidden">How it works</ButtonLink>
@@ -18,7 +19,7 @@ export function SiteHeader() {
           <ButtonLink href="/signup" prefetch={false} size="sm">Sign up</ButtonLink>
         </nav>
       </div>
-    </header>
+    </TuckAway>
   );
 }
 

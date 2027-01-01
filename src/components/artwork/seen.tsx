@@ -13,8 +13,9 @@ export function Seen({ children, className }: { children: ReactNode; className?:
   const moving = useMotion();
   useEffect(() => {
     if (!ref.current) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry) setSeen((was) => was || entry.isIntersecting);
+    const observer = new IntersectionObserver((entries) => {
+      const inView = entries.some((e) => e.isIntersecting);
+      setSeen((was) => was || inView);
     }, { threshold: 0.35 });
     observer.observe(ref.current);
     return () => observer.disconnect();

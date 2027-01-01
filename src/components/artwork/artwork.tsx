@@ -22,7 +22,7 @@ const spring = (s: Spring, goal: number, dt: number, k: number, c: number) => {
  * A project's place. Raise `focus` and new hills spring out of the ground; at 1 the sun
  * comes up. Decorative on purpose: wherever it appears, the progress is also in words.
  */
-export function Artwork({ seed, focus, from, enter, delay = 0, motion, reactive, scrub, phoneHeight, className }: {
+export function Artwork({ seed, focus, from, enter, delay = 0, motion, reactive, scrub, horizon, className }: {
   seed: number;
   /** 0 to 1. Use activeFocus() for anything that hasn't shipped. */
   focus: number;
@@ -38,8 +38,8 @@ export function Artwork({ seed, focus, from, enter, delay = 0, motion, reactive,
   reactive?: boolean;
   /** Rise with the scroll: bare when its top edge appears, `focus` once it's all in view. */
   scrub?: boolean;
-  /** On narrow screens, size the scene as if the picture were this tall and let the ground run on below. */
-  phoneHeight?: number;
+  /** Level the land from side to side, with its highest point this many pixels down. */
+  horizon?: number;
   className?: string;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -54,12 +54,14 @@ export function Artwork({ seed, focus, from, enter, delay = 0, motion, reactive,
     const goal = raisedAt(focus);
     const density = () => Math.min(devicePixelRatio, 2, Math.sqrt((isSlow() ? 160_000 : MOST_PIXELS) / Math.max(canvas.clientWidth * canvas.clientHeight, 1)));
 
-    const depth = () => (phoneHeight && canvas.clientWidth < 640 ? Math.max(1, canvas.clientHeight / phoneHeight) : 1);
+    const frameOf = () => (horizon === undefined ? {} : { horizon: horizon / canvas.clientHeight });
 
     if (!moving || !canAnimate()) {
       clock.current = 0;
       springs.current = goal.map((at) => ({ at, speed: 0 }));
-      const still = () => paint(canvas, seed, { raised: goal, depth: depth() }, density());
+      const still = () => paint(canvas, seed, { raised: goal, ...frameOf() }, density());
+      // Now, not when the observer first reports: pausing must be the last thing that moves.
+      still();
       const observer = new ResizeObserver(still);
       observer.observe(canvas);
       return () => observer.disconnect();
@@ -79,7 +81,7 @@ export function Artwork({ seed, focus, from, enter, delay = 0, motion, reactive,
     let last = 0;
     let began = 0;
 
-    const draw = () => paint(canvas, seed, { raised: hills.map((h) => h.at), shift: drift(clock.current), swell: { x: swell.x, amount: swell.height.at }, depth: depth() }, density());
+    const draw = () => paint(canvas, seed, { raised: hills.map((h) => h.at), shift: drift(clock.current), swell: { x: swell.x, amount: swell.height.at }, ...frameOf() }, density());
     const drifting = () => motion === "sway" || motion === "flow" || (motion === "hover" && hovered);
 
     const tick = (now: number) => {
@@ -119,7 +121,8 @@ export function Artwork({ seed, focus, from, enter, delay = 0, motion, reactive,
 
     const cleanup = new AbortController();
     const on = { signal: cleanup.signal, passive: true };
-    const sight = new IntersectionObserver(([entry]) => { visible = entry?.isIntersecting ?? false; wake(); });
+    // A quick jump down the page can report "hidden" and "in view" together. The last one is true now.
+    const sight = new IntersectionObserver((entries) => { visible = entries.at(-1)?.isIntersecting ?? false; wake(); });
     sight.observe(canvas);
     const size = new ResizeObserver(draw);
     size.observe(canvas);
@@ -140,7 +143,7 @@ export function Artwork({ seed, focus, from, enter, delay = 0, motion, reactive,
     for (const type of ["pointerenter", "focusin"]) group?.addEventListener(type, () => { hovered = true; wake(); }, on);
     for (const type of ["pointerleave", "focusout"]) group?.addEventListener(type, () => { hovered = false; }, on);
     return () => { cancelAnimationFrame(frame); cleanup.abort(); sight.disconnect(); size.disconnect(); };
-  }, [seed, focus, from, enter, delay, motion, reactive, scrub, phoneHeight, moving]);
+  }, [seed, focus, from, enter, delay, motion, reactive, scrub, horizon, moving]);
 
   return (
     <span aria-hidden className={cn("artwork relative block overflow-hidden", className)} style={{ background: `linear-gradient(${top}, ${low})` }}>
