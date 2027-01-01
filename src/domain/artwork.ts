@@ -63,7 +63,8 @@ export const activeFocus = (ratio: number) => clamp(ratio) * DAWN;
 
 /** The sun waits out of sight, below the frame, so nothing gives it away early. */
 export const SUN_DOWN = 1.25;
-export const SUN_CLIMB = 1.01;
+/** Where it comes to rest: high up, or just risen when the picture has a horizon of its own. */
+export const sunTop = (horizon?: number) => (horizon === undefined ? 0.24 : horizon - 0.05);
 
 /** How far up each hill is, far to near, and the sun last. All from one number, 0 to 1. */
 export function raisedAt(focus: number): number[] {
@@ -108,8 +109,24 @@ export interface Pose {
   shift?: readonly number[];
   /** Ground lifted around a point: `x` from 0 to 1 across the picture, `amount` in picture heights. */
   swell?: { x: number; amount: number };
-  /** How many scene heights the picture is tall. Above 1, the ground simply carries on below. */
-  depth?: number;
+  /** Level the land from side to side, with its highest point here, 0 at the top. */
+  horizon?: number;
+}
+
+/** Where the sky has finished changing colour. It follows the horizon, so the glow sits on the hills. */
+export const skyEnd = (horizon?: number) => (horizon === undefined ? 0.6 : horizon + 0.15);
+
+/**
+ * Tips and moves the whole land, leaving each hill's shape alone, so a wide picture isn't
+ * all hill on one side and all sky on the other.
+ */
+export function levelled(hills: Hill[], wide: number, horizon?: number): Hill[] {
+  if (horizon === undefined) return hills;
+  const skyline = (across: number) => Math.min(...hills.map((h) => h.base + (across - 0.5) * h.tilt - h.waves.reduce((sum, w) => sum + Math.sin(across * wide * w.f * 2.4 + w.p) * w.a, 0)));
+  const [left, right] = [skyline(0), skyline(1)];
+  const lean = left - right;
+  const peak = Math.min(...Array.from({ length: 33 }, (_, i) => skyline(i / 32) + (i / 32 - 0.5) * lean));
+  return hills.map((h) => ({ ...h, base: h.base + horizon - peak, tilt: h.tilt + lean }));
 }
 
 /** Drifting out and back, so a project's own place always returns to itself. */
@@ -147,32 +164,32 @@ export function drawArtwork(seed: number, width: number, height: number, pose: P
   const { sky, sun } = scene;
   const out = new Uint8ClampedArray(width * height * 4);
   const crest = new Float64Array(HILLS);
-  const depth = pose.depth ?? 1;
-  const unit = height / depth;
-  const soft = 0.75 / unit;
+  const soft = 0.75 / height;
   const up = pose.raised[HILLS] ?? 0;
-  const sunY = SUN_DOWN + (depth - 1) - up * (SUN_CLIMB + depth - 1);
-  const wide = width / unit;
+  const sunY = SUN_DOWN - up * (SUN_DOWN - sunTop(pose.horizon));
+  const wide = width / height;
+  const hills = levelled(scene.hills, wide, pose.horizon);
+  const fade = skyEnd(pose.horizon);
 
   for (let x = 0; x < width; x++) {
     // Distance is measured in picture heights, so a wide crop shows more hills, not stretched ones.
-    const u = (x + 0.5) / unit;
+    const u = (x + 0.5) / height;
     const across = (x + 0.5) / width;
     const swell = pose.swell?.amount ? pose.swell.amount * Math.exp(-((((across - pose.swell.x) * wide) / 0.6) ** 2)) : 0;
-    scene.hills.forEach((hill, i) => {
+    hills.forEach((hill, i) => {
       const moved = pose.shift?.[i] ?? 0;
       const top = hill.base + (across - 0.5) * hill.tilt - hill.waves.reduce((sum, w) => sum + Math.sin(u * w.f * 2.4 + w.p + moved) * w.a, 0) - swell * (0.4 + i * 0.15);
-      crest[i] = top + (1 - (pose.raised[i] ?? 0)) * (depth + 0.3 - hill.base);
+      crest[i] = top + (1 - (pose.raised[i] ?? 0)) * (1.3 - hill.base);
     });
     for (let y = 0; y < height; y++) {
-      const v = (y + 0.5) / unit;
+      const v = (y + 0.5) / height;
       const gx = Math.floor(x / grain);
       const gy = Math.floor(y / grain);
       let n = Math.imul(gx + 1, 374761393) ^ Math.imul(gy + 1, 668265263) ^ seed;
       n = Math.imul(n ^ (n >>> 13), 1274126177);
       const speck = ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 
-      const t = clamp(v / 0.6) * 2;
+      const t = clamp(v / fade) * 2;
       const [from, to] = t < 1 ? [sky[0], sky[1]] : [sky[1], sky[2]];
       const k = smoothstep(0, 1, t < 1 ? t : t - 1);
       const color = [0, 1, 2].map((c) => from[c]! + (to[c]! - from[c]!) * k) as [number, number, number];
@@ -186,7 +203,7 @@ export function drawArtwork(seed: number, width: number, height: number, pose: P
       for (let i = 0; i < HILLS; i++) {
         const cover = smoothstep(-soft, soft, v - crest[i]!);
         if (cover === 0) continue;
-        const hill = scene.hills[i]!;
+        const hill = hills[i]!;
         const d = Math.max(v - crest[i]!, 0);
         // The crest is left unprinted, like the edge of a stencil.
         const print = printed(hill.pattern, u + (pose.shift?.[i] ?? 0) * 0.28, d * hill.scale, soft, speck) * smoothstep(0.012, 0.02, d);

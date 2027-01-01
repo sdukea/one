@@ -222,7 +222,10 @@ test("without a next step, Today follows the milestones", async ({ page }) => {
 test("scenery moves, and stops when asked @mobile", async ({ page }) => {
   await page.goto("/");
   const picture = () => page.getByRole("contentinfo").locator("canvas").evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const bar = page.getByRole("banner");
+  await expect(bar).toBeInViewport();
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(bar, "the bar gets out of the footer’s way").not.toBeInViewport();
   await page.waitForTimeout(1500);
   const before = await picture();
   await expect.poll(picture).not.toBe(before);
