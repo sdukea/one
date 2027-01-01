@@ -15,7 +15,7 @@ export function FeatureCards() {
     <div className="grid gap-4 sm:gap-5 md:grid-cols-12">
       <Feature className="bg-[#ffb3d1] md:col-span-7" title="One project at a time" text="You choose a project, say why it matters and what finished looks like. It isn’t a setting you can switch off: the database refuses a second one.">
         <div className={cn(sheet, "overflow-hidden")}>
-          <Artwork seed={SAMPLE.seed} focus={activeFocus(0.4)} enter motion="sway" className="h-24" />
+          <Artwork seed={OTHER_SEEDS[1]} focus={activeFocus(0.4)} enter motion="sway" className="h-24" />
           <div className="flex items-center justify-between gap-3 px-4 py-3"><p className="font-medium">{SAMPLE.title}</p><Tag>27 days to go</Tag></div>
         </div>
         <pre className={cn(sheet, "overflow-hidden px-4 py-3 font-mono text-[0.75rem] leading-relaxed text-muted")}>{["create unique index", "  one_active_commitment_per_user …", "  where (status = 'active');"].map((line, i) => <span key={line} className="typed block w-fit" style={{ animationDelay: `${300 + i * 500}ms` }}>{line}</span>)}</pre>
