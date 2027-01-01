@@ -23,8 +23,8 @@ const theme = projectTheme(SAMPLE.seed);
 const DAYS = { today: "2026-02-15", startDate: "2026-02-01", targetDate: "2026-03-14" };
 
 /**
- * The front page's opening, then the sample project it belongs to. Both show the same place,
- * so finishing the sample's milestones raises the hills in each, and then the sun.
+ * The front page's opening, then the sample project it belongs to. The place is
+ * drawn once, above the card: finishing the milestones raises its hills, and then the sun.
  */
 export function Demo({ children }: { children: ReactNode }) {
   const [done, setDone] = useState(2);
@@ -43,7 +43,6 @@ export function Demo({ children }: { children: ReactNode }) {
       <section aria-label="Sample project" className="px-3 pt-16 sm:px-8 sm:pt-24" {...theme}>
         <figure className="mx-auto max-w-4xl">
           <div className="overflow-hidden rounded-panel border border-line bg-raised shadow-float">
-            <Artwork seed={SAMPLE.seed} focus={focus} enter motion="sway" reactive className="h-44 sm:h-60" />
             <div className="grid gap-8 p-5 sm:p-8">
               <div className="grid gap-5">
                 <div><p className="text-lg font-semibold">{SAMPLE.title}</p><p className="text-muted">{shipped ? "All five milestones are done." : getPace({ ...DAYS, done, total: TOTAL }).sentence}</p></div>
@@ -85,7 +84,7 @@ export function Demo({ children }: { children: ReactNode }) {
               </div>
             </div>
           </div>
-          <figcaption className="mt-5 text-center text-sm text-muted">A sample project. Tick its milestones and watch the hills.</figcaption>
+          <figcaption className="mt-5 text-center text-sm text-muted">A sample project. Try ticking its milestones.</figcaption>
         </figure>
       </section>
     </>
