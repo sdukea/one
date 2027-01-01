@@ -34,11 +34,11 @@ export default async function ShipPage() {
         </ActionForm>
       </div>
       <aside aria-label="Finished milestones" className="hidden overflow-hidden rounded-panel border border-line bg-raised shadow-plate @4xl:block">
-        <Artwork seed={seedOf(c.started_at)} focus={activeFocus(1)} className="h-44" />
+        <Artwork seed={seedOf(c.started_at)} focus={activeFocus(1)} motion="sway" reactive className="h-44" />
         <ul className="grid gap-3 p-6">
           {c.milestones.map((m) => <li key={m.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 leading-snug"><Check aria-hidden className="mt-0.5 size-4 text-accent" /><span className="break-words">{m.title}</span></li>)}
         </ul>
-        <p className="border-t border-line px-6 py-4 text-sm text-muted">Shipping brings the picture into full colour.</p>
+        <p className="border-t border-line px-6 py-4 text-sm text-muted">Every hill is up. Shipping brings the sun.</p>
       </aside>
     </div>
   );

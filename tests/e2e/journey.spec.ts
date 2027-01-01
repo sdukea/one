@@ -218,3 +218,34 @@ test("without a next step, Today follows the milestones", async ({ page }) => {
   await expect(next).toContainText("API");
   await expect(next).not.toContainText("Schema");
 });
+
+test("scenery moves, and stops when asked @mobile", async ({ page }) => {
+  await page.goto("/");
+  const picture = () => page.getByRole("contentinfo").locator("canvas").evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  const bar = page.getByRole("banner");
+  await expect(bar).toBeInViewport();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(bar, "the bar gets out of the footer’s way").not.toBeInViewport();
+  await page.waitForTimeout(1500);
+  const before = await picture();
+  await expect.poll(picture).not.toBe(before);
+
+  await page.getByRole("button", { name: "Pause motion" }).click();
+  await expect(page.getByRole("button", { name: "Play motion" })).toBeVisible();
+  const still = await picture();
+  await page.waitForTimeout(500);
+  expect(await picture()).toBe(still);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Play motion" })).toBeVisible();
+});
+
+test("scenery stays still for people whose system asks for less motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForTimeout(400);
+  const hero = page.getByRole("region", { name: "Introduction" }).locator("canvas").first();
+  const still = await hero.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  await page.waitForTimeout(500);
+  expect(await hero.evaluate((c: HTMLCanvasElement) => c.toDataURL())).toBe(still);
+  await expect(page.getByRole("button", { name: "Pause motion" })).toHaveCount(0);
+});

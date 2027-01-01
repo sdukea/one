@@ -95,10 +95,12 @@
 **Context.** Interfaces spread accent colour until it means nothing. The first version used one gold accent for finished work, but looked flat beside products people use every day.
 **Problem.** How to make the product vivid and still make finishing feel different.
 **Alternatives.** Keep gold only; stock illustrations; images people upload.
-**Decision.** The interface is white, grey and ink. All colour comes from a picture generated for each project. It starts as a few pale pixels, sharpens with each milestone, and reaches full colour only when the project ships.
+**Decision.** The interface is white, grey and ink. All colour comes from a picture generated for each project. It is a poster-like landscape: two hills on the day you commit, more ground with each milestone, and a sunrise only when the project ships.
 **Rationale.** The picture is the progress, so it isn’t decoration. Drawing it from the start time needs no storage, no upload and no new column, and the public page already has that value.
 **Trade-offs.** People can’t choose their picture. Drawing needs JavaScript; without it there is a plain gradient. Pictures are hidden from screen readers, so the same progress must always be written in words.
-**Consequences.** Text never sits on a picture, which keeps contrast predictable. Changing `drawArtwork` changes the picture of every project people have already finished, so treat it as a stored format.
+**Consequences.** Text sits only on the pale upper sky, never on the hills, which keeps contrast predictable. Changing `drawArtwork` changes the picture of every project people have already finished, so treat it as a stored format.
+**Replaced on 31 December 2026.** The first version sharpened a pixelated picture. It read as a slow-loading image rather than progress, so growth replaced sharpening before anyone outside the project had signed up.
+**Movement.** Pictures drift, and rise towards the pointer. A project’s own picture sways and returns to itself; only scenery that belongs to nobody, like the footer, flows past. Drawing happens on the graphics card, at half rate when only drifting, and stops off screen; without a graphics card the pictures are stills. It is off when the system asks for less motion, and every public page with moving scenery has a pause button (signed in, it is in Settings).
 
 ## 11. Metrics from facts
 

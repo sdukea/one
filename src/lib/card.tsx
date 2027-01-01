@@ -28,7 +28,7 @@ export async function renderCard(card: CardData) {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#ffffff", color: "#181818", fontFamily: "Mona" }}>
         {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- drawn into a PNG, not a page */}
-        <img src={artworkPng(seedOf(card.startedAt), CARD_SIZE.width, height, 1, 4)} width={CARD_SIZE.width} height={height} />
+        <img src={artworkPng(seedOf(card.startedAt), CARD_SIZE.width, height, 1)} width={CARD_SIZE.width} height={height} />
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flex: 1, padding: "36px 56px 40px" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <div style={{ display: "flex", fontWeight: 600, letterSpacing: -2.5, lineHeight: 1.05, fontSize: card.title.length > 44 ? 54 : card.title.length > 24 ? 66 : 84 }}>{card.title}</div>

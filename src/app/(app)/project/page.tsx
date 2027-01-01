@@ -39,7 +39,7 @@ export default async function ProjectPage() {
   return (
     <div className="grid gap-5" {...projectTheme(seed)}>
       <div className="overflow-hidden rounded-panel border border-line bg-raised shadow-plate">
-        <Artwork seed={seed} focus={activeFocus(ratio)} className="h-40 sm:h-52" />
+        <Artwork seed={seed} focus={activeFocus(ratio)} motion="sway" reactive className="h-40 sm:h-52" />
         <header className="grid justify-items-start gap-4 p-5 sm:p-7">
           <div className="grid gap-1">
             <h1 className="display text-2xl break-words">{c.title}</h1>

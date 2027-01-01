@@ -28,7 +28,7 @@ export async function ActiveCommitment({ timezone }: { timezone: string }) {
   const days = daysBetween(calendarDate(new Date(), timezone), commitment.target_date);
   return (
     <Link href="/today" className={`${card} border-line shadow-plate`}>
-      <Artwork seed={seedOf(commitment.started_at)} focus={activeFocus(ratio)} className="h-18" />
+      <Artwork seed={seedOf(commitment.started_at)} focus={activeFocus(ratio)} motion="hover" className="h-18" />
       <span className="grid gap-0.5 px-3.5 py-3">
         <span className="line-clamp-2 text-[0.9375rem] leading-snug font-semibold break-words">{commitment.title}</span>
         <span className="text-sm text-muted">{done === total ? "Ready to ship" : `${done} of ${total}, ${timeLeft(days).toLowerCase()}`}</span>

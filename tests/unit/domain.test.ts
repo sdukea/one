@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeFocus, drawArtwork, PALETTES, rowsAt, seedOf } from "@/domain/artwork";
+import { activeFocus, drawArtwork, flow, HILLS, levelled, PALETTES, raisedAt, sceneOf, seedOf, sway } from "@/domain/artwork";
 import { getElapsed, getPace, summariseHistory } from "@/domain/commitment";
 import { addDays, calendarDate, countByWeek, daysBetween, relativeDay } from "@/domain/dates";
 import { checkShippable, getProgress, moveItem, openNextStep } from "@/domain/progress";
@@ -125,20 +125,49 @@ describe("artwork", () => {
   };
   it("draws the same picture for the same project, and another for another", () => {
     const [a, b] = [seedOf("2026-01-01T09:00:00.000001+00:00"), seedOf("2026-01-01T09:00:00.000002+00:00")];
-    expect(drawArtwork(a, 24, 10, 0.5)).toEqual(drawArtwork(a, 24, 10, 0.5));
-    expect(drawArtwork(a, 24, 10, 0.5)).not.toEqual(drawArtwork(b, 24, 10, 0.5));
+    expect(drawArtwork(a, 24, 10, { raised: raisedAt(0.5) })).toEqual(drawArtwork(a, 24, 10, { raised: raisedAt(0.5) }));
+    expect(drawArtwork(a, 24, 10, { raised: raisedAt(0.5) })).not.toEqual(drawArtwork(b, 24, 10, { raised: raisedAt(0.5) }));
   });
   it("never changes the pictures people already have", () => {
     // If this fails, finished projects now look different. That needs a decision, not a new number.
-    expect(seedOf(drawArtwork(1932, 48, 20, 1).join())).toBe(3336948544);
+    expect(seedOf(drawArtwork(1932, 48, 20, { raised: raisedAt(1) }).join())).toBe(3593456492);
   });
-  it("sharpens with every milestone and keeps the last step for shipping", () => {
-    const rows = [0, 1, 2, 3, 4, 5].map((n) => rowsAt(activeFocus(n / 5), 120));
-    expect([...rows].sort((x, y) => x - y)).toEqual(rows);
-    expect(new Set(rows).size).toBe(6);
-    expect(rows.at(-1)).toBeLessThan(rowsAt(1, 120));
+  it("raises ground with every milestone and keeps the sun for shipping", () => {
+    const ground = [0, 1, 2, 3, 4, 5].map((n) => raisedAt(activeFocus(n / 5)));
+    const total = ground.map((r) => r.reduce((a, b) => a + b, 0));
+    for (let n = 1; n < total.length; n++) expect(total[n]).toBeGreaterThan(total[n - 1]!);
+    expect(ground.at(-1)).toEqual([1, 1, 1, 1, 1, 0]);
+    expect(raisedAt(1)).toEqual([1, 1, 1, 1, 1, 1]);
+  });
+  it("never prints the same pattern on two hills of one place", () => {
+    for (let seed = 0; seed < 200; seed++) expect(new Set(sceneOf(seed).hills.map((h) => h.pattern)).size).toBe(HILLS);
+  });
+  it("moves away from the still picture and starts exactly on it", () => {
+    const raised = raisedAt(1);
+    const still = drawArtwork(1932, 48, 20, { raised });
+    const at = (shift: number[], amount = 0) => drawArtwork(1932, 48, 20, { raised, shift, swell: { x: 0.5, amount } });
+    expect(at(sway(0))).toEqual(still);
+    expect(at(flow(0))).toEqual(still);
+    expect(at(sway(3))).not.toEqual(still);
+    expect(at(flow(3))).not.toEqual(still);
+    expect(at(sway(0), 0.1)).not.toEqual(still);
   });
   it("gives every palette an accent that can carry white text", () => {
     for (const p of PALETTES) expect(1.05 / (luminance(p.accent) + 0.05), p.accent).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("a levelled landscape", () => {
+  it("meets both sides at one height and never rises above the horizon", () => {
+    for (const seed of [1308, 7, 99_991]) for (const wide of [0.8, 1.6, 2.8]) {
+      const hills = levelled(sceneOf(seed).hills, wide, 0.25);
+      const skyline = (x: number) => Math.min(...hills.map((h) => h.base + (x - 0.5) * h.tilt - h.waves.reduce((sum, w) => sum + Math.sin(x * wide * w.f * 2.4 + w.p) * w.a, 0)));
+      expect(skyline(0)).toBeCloseTo(skyline(1), 6);
+      for (let x = 0; x <= 1; x += 0.01) expect(skyline(x)).toBeGreaterThan(0.245);
+    }
+  });
+  it("leaves every other picture as it was", () => {
+    const { hills } = sceneOf(1308);
+    expect(levelled(hills, 1.6)).toBe(hills);
   });
 });

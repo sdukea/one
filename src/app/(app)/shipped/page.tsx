@@ -21,7 +21,7 @@ export default async function ShippedPage() {
       <>
         <PageHeader title="Nothing shipped yet">The first one is the hardest. When you finish a project, it stays here for good.</PageHeader>
         <div className="grid min-h-72 content-center justify-items-start gap-5 rounded-panel border border-dashed border-line-strong p-6 sm:p-12">
-          <p className="max-w-md text-lg text-muted">Every project has a picture that sharpens as you go. This is where the finished ones hang, in full colour.</p>
+          <p className="max-w-md text-lg text-muted">Every project grows its own place. These are the ones where the sun came up.</p>
           <ButtonLink href="/today">Back to work</ButtonLink>
         </div>
       </>
@@ -34,8 +34,8 @@ export default async function ShippedPage() {
         {shipments.map((s) => {
           const days = Math.max(1, daysBetween(calendarDate(s.started_at, profile.timezone), calendarDate(s.shipped_at, profile.timezone)));
           return (
-            <li key={s.id} className="group relative overflow-hidden rounded-panel border border-line bg-raised shadow-plate transition-[border-color] duration-150 focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-ink hover:border-line-strong @3xl:first:nth-last-[odd]:col-span-2">
-              <Artwork seed={seedOf(s.started_at)} focus={1} className="h-44 @3xl:group-first:h-56" />
+            <li key={s.id} className="group relative overflow-hidden rounded-panel border border-line bg-raised shadow-plate transition-[border-color,translate,box-shadow] duration-200 ease-settle hover:-translate-y-0.5 focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-ink hover:border-line-strong @3xl:first:nth-last-[odd]:col-span-2">
+              <Artwork seed={seedOf(s.started_at)} focus={1} motion="hover" className="h-44 @3xl:group-first:h-56" />
               <div className="grid gap-4 p-5 sm:p-6">
                 <div className="grid gap-1">
                   <h2 className="text-lg font-semibold break-words"><Link href={`/shipped/${s.id}`} className="outline-none after:absolute after:inset-0">{s.title}</Link></h2>

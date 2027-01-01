@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { Artwork } from "@/components/artwork/artwork";
 import { FinishTrack } from "@/components/artwork/finish-track";
 import { Button } from "@/components/ui/button";
-import { activeFocus } from "@/domain/artwork";
+import { activeFocus, paletteOf } from "@/domain/artwork";
 import { getElapsed, getPace } from "@/domain/commitment";
 import { cn } from "@/lib/cn";
 import { projectTheme } from "@/lib/project-theme";
@@ -19,32 +19,47 @@ const STEPS = [
   { milestone: SAMPLE.milestones[4], next: "Put it on a real domain and post something" },
 ];
 const TOTAL = STEPS.length;
+const theme = projectTheme(SAMPLE.seed);
 const DAYS = { today: "2026-02-15", startDate: "2026-02-01", targetDate: "2026-03-14" };
 
 /**
- * The front page's opening. The picture around the sheet belongs to the sample project on
- * it, so finishing the sample brings the whole page into focus.
+ * The front page's opening, then the sample project it belongs to. The place is
+ * drawn once, above the card: finishing the milestones raises its hills, and then the sun.
  */
 export function Demo({ children }: { children: ReactNode }) {
   const [done, setDone] = useState(2);
   const shipped = done === TOTAL;
+  const focus = shipped ? 1 : activeFocus(done / TOTAL);
   return (
-    <section aria-label="Introduction" className="relative isolate px-3 py-6 sm:px-10 sm:py-14 lg:px-16" {...projectTheme(SAMPLE.seed)}>
-      <Artwork seed={SAMPLE.seed} focus={shipped ? 1 : activeFocus(done / TOTAL)} cell={3} className="absolute! inset-0 -z-10" />
-      <div className="mx-auto max-w-6xl rounded-panel bg-ground px-4 pt-14 pb-4 shadow-float sm:px-8 sm:pt-20 sm:pb-8">
+    <>
+      <section aria-label="Introduction" data-theme="light" className="relative isolate -mt-19 flex min-h-svh flex-col px-3 pt-34 text-ink sm:px-8 sm:pt-36" style={{ background: paletteOf(SAMPLE.seed).sky[0] }}>
         {children}
-        <figure className="mt-12 sm:mt-16">
-          <div className="relative overflow-hidden rounded-[16px] border border-line">
-            <div className="grid gap-8 p-5 sm:p-8" inert={shipped}>
+        {/* The rest of the first screen is the wave's alone. Its sky starts behind the words; its hills never do. */}
+        <div className="relative -mx-3 min-h-72 flex-1 sm:-mx-8 sm:min-h-80">
+          <Artwork seed={SAMPLE.seed} focus={focus} enter motion="sway" reactive horizon={304} className="absolute! inset-x-0 -top-60 bottom-0 -z-10" />
+        </div>
+      </section>
+
+      <section aria-label="Sample project" className="px-3 pt-16 sm:px-8 sm:pt-24" {...theme}>
+        <figure className="mx-auto max-w-4xl">
+          <div className="overflow-hidden rounded-panel border border-line bg-raised shadow-float">
+            <div className="grid gap-8 p-5 sm:p-8">
               <div className="grid gap-5">
-                <div><p className="text-lg font-semibold">{SAMPLE.title}</p><p className="text-muted">{getPace({ ...DAYS, done, total: TOTAL }).sentence}</p></div>
+                <div><p className="text-lg font-semibold">{SAMPLE.title}</p><p className="text-muted">{shipped ? "All five milestones are done." : getPace({ ...DAYS, done, total: TOTAL }).sentence}</p></div>
                 <FinishTrack done={done} total={TOTAL} elapsed={getElapsed(DAYS)} start="Started 1 Feb" end="Shipping 14 Mar" />
               </div>
               <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-                <div className="grid content-start gap-2">
-                  <p className="text-sm text-muted">Do this next</p>
-                  <p key={done} className="swap display text-2xl">{STEPS[done]?.next}</p>
-                </div>
+                {shipped ? (
+                  <div className="swap grid content-start justify-items-start gap-5">
+                    <p role="status" className="display text-2xl">You finished it.</p>
+                    <Button variant="secondary" size="sm" onClick={() => setDone(2)}><RotateCcw aria-hidden />Start the sample again</Button>
+                  </div>
+                ) : (
+                  <div className="grid content-start gap-2">
+                    <p className="text-sm text-muted">Do this next</p>
+                    <p key={done} className="swap display text-2xl">{STEPS[done]?.next}</p>
+                  </div>
+                )}
                 <ol aria-label="Sample milestones" className="grid gap-1">
                   {STEPS.map(({ milestone }, i) => {
                     const isDone = i < done;
@@ -68,19 +83,10 @@ export function Demo({ children }: { children: ReactNode }) {
                 </ol>
               </div>
             </div>
-            {shipped && (
-              <div className="swap absolute inset-0 grid grid-rows-[minmax(0,1fr)_auto] bg-ground">
-                <Artwork seed={SAMPLE.seed} focus={1} from={0} />
-                <div className="flex flex-wrap items-center justify-between gap-4 p-5 sm:px-8 sm:py-6">
-                  <div><p role="status" className="text-muted">You finished it.</p><p className="display text-2xl">{SAMPLE.title}</p></div>
-                  <Button variant="secondary" size="sm" onClick={() => setDone(2)}><RotateCcw aria-hidden />Start the sample again</Button>
-                </div>
-              </div>
-            )}
           </div>
-          <figcaption className="mt-3 px-1 text-sm text-muted">A sample project. Tick its milestones and watch the picture behind this page.</figcaption>
+          <figcaption className="mt-5 text-center text-sm text-muted">A sample project. Try ticking its milestones.</figcaption>
         </figure>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

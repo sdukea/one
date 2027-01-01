@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Artwork } from "@/components/artwork/artwork";
+import { MotionToggle } from "@/components/artwork/motion-toggle";
 import { Wordmark } from "@/components/layout/wordmark";
 import { ButtonLink } from "@/components/ui/button";
 import { Tag } from "@/components/ui/panel";
-import { seedOf } from "@/domain/artwork";
+import { activeFocus, seedOf } from "@/domain/artwork";
 import { formatInstant, plural } from "@/domain/dates";
 import { projectTheme } from "@/lib/project-theme";
 import { getPublicShipment } from "@/services/shipping";
@@ -28,7 +29,7 @@ export default async function PublicShipmentPage({ params }: PageProps<"/s/[slug
     <div className="flex min-h-dvh flex-col" {...projectTheme(seed)}>
       <header className="mx-auto w-full max-w-6xl px-5 py-5 sm:px-8"><Link href="/" aria-label="ONE, front page"><Wordmark /></Link></header>
       <main className="mx-auto w-full max-w-6xl flex-1 px-3 sm:px-8">
-        <Artwork seed={seed} focus={1} from={0} className="h-[46vh] min-h-64 rounded-panel" />
+        <Artwork seed={seed} focus={1} from={activeFocus(1)} motion="sway" reactive className="h-[46vh] min-h-64 rounded-panel" />
         <div className="grid gap-5 px-2 py-8 sm:py-10">
           <div className="grid gap-1.5">
             <p className="text-lg text-muted">{s.builder ? `${s.builder} finished this.` : "Finished."}</p>
@@ -47,7 +48,8 @@ export default async function PublicShipmentPage({ params }: PageProps<"/s/[slug
       </main>
       <footer className="border-t border-line">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6 sm:px-8">
-          <p className="max-w-lg text-muted">Each milestone brought this picture further into focus. ONE is where developers commit to a single project until it ships.</p>
+          <p className="max-w-lg text-muted">Each milestone raised a little more of this place, and shipping brought the sun up. ONE is where developers commit to a single project until it ships.</p>
+          <MotionToggle className="ml-auto" />
           <ButtonLink href="/" variant="secondary" size="sm">What will you finish?</ButtonLink>
         </div>
       </footer>

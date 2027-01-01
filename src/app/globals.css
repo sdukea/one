@@ -4,8 +4,8 @@
  * ONE design tokens.
  *
  * The rule behind the palette: the interface is white, grey and ink, and every bit of
- * colour comes from the project's own picture. An unfinished project is pale and coarse;
- * full colour is what shipping looks like. Don't add colour for decoration.
+ * colour comes from the project's own place. Hills rise as milestones finish, and the sun
+ * is what shipping looks like. The front page borrows the same palettes for solid blocks.
  */
 :root,
 [data-theme="light"] {
@@ -50,6 +50,9 @@
 [data-project] { --accent: var(--project); }
 [data-theme="dark"] [data-project] { --accent: color-mix(in oklab, var(--project), white 42%); }
 [data-theme="dark"] .artwork { filter: brightness(0.84); }
+/* Front page scenes are daylight in either theme, so undo both rules inside them. */
+[data-theme="light"] [data-project], [data-theme="light"][data-project] { --accent: var(--project); }
+[data-theme="light"] .artwork { filter: none; }
 
 @theme inline {
   --color-*: initial;
@@ -215,6 +218,18 @@
   .swap { animation: swap 260ms var(--ease-settle); }
   .grow-y { transform-origin: bottom; animation: rise 700ms var(--ease-settle) both; }
 
+  /* Small demonstrations on the front page. <Seen> marks them; unmarked means finished. */
+  [data-seen="false"] .typed { clip-path: inset(0 100% 0 0); }
+  [data-seen="true"] .typed { animation: type 700ms steps(28) both; }
+  [data-seen="true"] .caret { border-right: 2px solid var(--ink); animation-name: type, caret; animation-duration: 1500ms, 500ms; animation-timing-function: steps(40), step-end; animation-iteration-count: 1, 7; animation-fill-mode: both, forwards; }
+  [data-seen="true"] .nudge { animation: nudge 420ms var(--ease-settle); }
+  [data-seen="false"] .chosen { border-width: 1.5px; }
+  [data-seen="true"] .chosen { animation: choose 320ms 700ms var(--ease-settle) both; }
+  [data-seen="false"] .slide-in { transform: translateY(1.5rem) scale(0.96); }
+  [data-seen="true"] .slide-in { animation: slide-in 520ms 950ms var(--ease-settle) both; }
+
+  /* The sample project comes up with the hills it stands in. */
+
   dialog[open] { animation: dialog-in 200ms var(--ease-settle); }
   dialog[open]::backdrop { animation: fade-in 200ms; }
 }
@@ -222,6 +237,11 @@
 @keyframes rise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -2px 0 0); } }
+@keyframes caret { 0%, 100% { border-color: transparent; } 50% { border-color: var(--ink); } }
+@keyframes nudge { 40% { transform: translateY(6px); } }
+@keyframes choose { from { border-width: 1.5px; } to { border-width: 5px; } }
+@keyframes slide-in { from { transform: translateY(1.5rem) scale(0.96); } to { transform: none; } }
 @keyframes pending { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
