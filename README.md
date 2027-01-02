@@ -1,45 +1,52 @@
-# ONE
+# Deja
 
-**Your next idea can wait.** ONE is a commitment system for people who build software: one active project, a definition of done, a safe place for every other idea, and an honest question before you quit.
+**Run it once. Reuse the answer everywhere.**
 
-## Run it
+Developers and build servers keep running the same tests on the same code. Deja remembers the result of a command and gives it back when nothing that matters has changed, on your computer or a teammate's.
 
-You need Node 22 or later and Docker.
+```console
+$ deja go test ./...
+ok      example.com/shop    41.8s
 
-```bash
-npm install
+$ deja go test ./...
+ok      example.com/shop    41.8s
+deja: already seen, nothing ran
 ```
 
-```bash
-npm run db:start
+> **Status: just started.** Nothing works yet. The example shows what it's meant to do, and the list below shows what actually exists.
+
+## Progress
+
+- [ ] Run a command and pass on its exact exit code
+- [ ] Give each piece of work a name, from its command, files, settings and tool versions
+- [ ] Save results so that a crash never leaves half of one
+- [ ] Skip work that's already done
+- [ ] Share results through a server
+- [ ] Keep working when the server is slow or down
+- [ ] Let one computer do the work while the others wait
+- [ ] Recover when that computer crashes, and refuse its result if it comes back late
+- [ ] Measure it on a large open source project
+
+## How it will work
+
+```mermaid
+flowchart LR
+    A[Command] --> B[Name the work]
+    B --> C{Seen before?}
+    C -- yes --> D[Return the saved result]
+    C -- no --> E[Run it]
+    E --> F[Save the result]
+    F --> D
 ```
 
-```bash
-npm run env:local
-```
+## What it must never get wrong
 
-```bash
-npm run dev
-```
+1. **No wrong answers.** Running again is only slow. Saying "passed" about code that was never tested is dangerous, so when in doubt, Deja runs the command.
+2. **Never worse than not having it.** If the cache is broken or unreachable, the command runs normally.
+3. **No half-saved results.** A reader sees a whole result or none.
 
-Open http://localhost:3000. Emails sent locally arrive at http://127.0.0.1:54324.
+The reasoning, limits and trade-offs are in [docs/DESIGN.md](docs/DESIGN.md).
 
-## Check it
+## What already exists
 
-| Command | What it does |
-|---|---|
-| `npm run typecheck`, `npm run lint` | Static checks |
-| `npm test` | Unit tests |
-| `npm run test:integration` | Rules, races and isolation against real local Postgres |
-| `npm run build && npm run test:e2e` | Browser tests against the production build |
-
-Run integration and browser tests one after the other: they share a database.
-
-## Read about it
-
-- [Deploying](docs/DEPLOYMENT.md)
-- [System design](docs/architecture/SYSTEM_DESIGN.md), [database](docs/architecture/DATABASE_DESIGN.md), [API](docs/architecture/API_DESIGN.md), [security](docs/architecture/SECURITY.md), [scalability](docs/architecture/SCALABILITY.md), [trade-offs](docs/architecture/TRADEOFFS.md)
-- [Decisions](docs/decisions/ADR.md) and [metrics](docs/product/METRICS.md)
-- [Codebase walkthrough](docs/learning/CODEBASE_WALKTHROUGH.md) and [engineering guide](docs/learning/ENGINEERING_GUIDE.md)
-
-Mona Sans is used under the SIL Open Font License (`src/assets/MONA-SANS-LICENSE.txt`).
+Bazel, Buck2, Nx and Turborepo solve this at a much larger scale. Deja is a small version built from scratch to work with commands a project already has, and to understand the distributed systems underneath.
